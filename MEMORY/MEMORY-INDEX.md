@@ -11,7 +11,7 @@ Current status is in [`../TASKS/PROGRESS.md`](../TASKS/PROGRESS.md), not here.
 | Date | Task | Record | Hook |
 |---|---|---|---|
 | 2026-11-26 | R1-02 | [Lossless schema-1 persistence service](./records/2026-11-26-R1-02-persistence-service.md) | Parallel small Codex tasks; 181 workspace tests, 8 mutations, two review rounds; fake filesystem only; partial REVIEW. |
-| 2026-11-26 | R0-05 | [Spec revision rounds](./records/2026-11-26-R0-05-spec-revision.md) | Four drafts; safety ACCEPT, Core REJECT with five open findings; ADR-032 applied; spec not accepted. |
+| 2026-11-26 | R0-05 | [Spec revision rounds](./records/2026-11-26-R0-05-spec-revision.md) | Five drafts; one safety and three Core findings open after round 5; ADR-032 applied; spec not accepted. |
 | 2026-11-26 | R0-05 | [Recovery spec review](./records/2026-11-26-R0-05-spec-review.md) | Five open safety findings and a proposed Core state table; ACCEPT WITH CHANGES. |
 | 2026-11-26 | R1-01 | [ConfigStore contract, save gate and fake](./records/2026-11-26-R1-01-config-store-contract.md) | Saves bound to their load baseline; architect review ACCEPT after three fixes; 126 workspace tests, six mutations; partial REVIEW. |
 | 2026-11-26 | Review | [Cross-review of the uncommitted continuation](./records/2026-11-26-claude-cross-review.md) | Gates pass (110 tests); open findings on icon fallback, worker shutdown, desktop root guard, gesture buttons and task state. |

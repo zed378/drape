@@ -14,7 +14,7 @@ Legacy P1-04 partial UI and P0-03–P0-07 VM-pending harnesses are superseded as
 
 | ID | Work | Owner | Started |
 |---|---|---|---|
-| R0-05 | Recovery spec revision: five [Core findings open](../MEMORY/records/2026-11-26-R0-05-spec-revision.md); spec not accepted | orchestrator | 2026-11-26 |
+| R0-05 | Recovery spec revision: four [review findings open](../MEMORY/records/2026-11-26-R0-05-spec-revision.md) after round 5; spec not accepted | orchestrator | 2026-11-26 |
 
 ## Review
 
