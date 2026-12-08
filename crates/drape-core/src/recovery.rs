@@ -1079,6 +1079,58 @@ mod tests {
     }
 
     #[test]
+    fn replayed_disarm_acknowledgement_never_completes_pending_release() {
+        let mut m = machine();
+        let disarm = acquire(
+            &mut m,
+            snapshot(
+                RecordClass::Safe,
+                OwnerClass::Absent,
+                Authority::NewlyGranted(2),
+            ),
+        )
+        .effect
+        .unwrap();
+        assert_eq!(disarm.kind, EffectKind::DisarmGuard);
+        let acknowledgement = Event::Reply {
+            id: disarm.id,
+            reply: Reply::Done,
+        };
+        let transition = m.step(acknowledgement);
+        let release = transition.effect.unwrap();
+        assert_eq!(release.kind, EffectKind::ReleaseAuthority);
+        assert_ne!(release.id, disarm.id);
+        assert_eq!(transition.result, None);
+        assert_eq!(m.state(), State::CleanupRelease);
+        let before = m;
+
+        for _ in 0..3 {
+            assert_eq!(m.step(acknowledgement), Transition::default());
+            assert_eq!(m, before);
+        }
+
+        let completion = Event::Reply {
+            id: release.id,
+            reply: Reply::Done,
+        };
+        assert_eq!(
+            m.step(completion),
+            Transition {
+                effect: None,
+                result: Some(Outcome::AlreadySafe),
+            }
+        );
+        assert_eq!(m.state(), State::Suspended);
+        assert_eq!(m.authority, Authority::None);
+        assert_eq!(m.pending, None);
+        let completed = m;
+        for replay in [acknowledgement, completion] {
+            assert_eq!(m.step(replay), Transition::default());
+            assert_eq!(m, completed);
+        }
+    }
+
+    #[test]
     fn duplicate_restore_preserves_pending_suspension_write() {
         let mut m = machine();
         let started = acquire(
