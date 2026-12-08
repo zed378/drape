@@ -5,6 +5,7 @@ pub fn capabilities() -> drape_core::PlatformCapabilities {
     drape_core::PlatformCapabilities::default()
 }
 
+pub mod icon_pixels;
 pub mod icons;
 
 pub mod config_publication;
