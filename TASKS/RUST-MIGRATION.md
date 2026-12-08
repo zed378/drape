@@ -88,7 +88,7 @@ Acceptance: Known Folder Desktop + Public Desktop; 500 mixed items enumerated wi
 | Priority / role | P0 / ui-engineer, handoff to shell-engineer-windows for native adapters |
 | Depends on | R0-02, R0-04 |
 | Spec refs | ARCHITECTURE/01,03; PLATFORM/00 sections 6,9; UI-UX/00; TESTING/00 |
-| Spec required | Yes |
+| Spec required | Yes — [draft spec](../MEMORY/specs/R0-07-renderer-accessibility-drop.md), pending architect/QA review |
 
 Acceptance: compare eligible native renderers with 1/5/20 windows; record CPU/GPU/working set/private bytes and distribution size; prove transparency with selected host; assess blur without deciding Q-19; high contrast, keyboard focus and Windows UIA/Narrator; inbound/outbound native OLE drops without changing Slint's borrowed HWND ownership. Record unsupported public APIs and explicit adapters instead of inventing equivalents to Avalonia APIs.
 
@@ -114,7 +114,7 @@ Acceptance: dedicated message loop, preallocated bounded non-blocking event queu
 | Priority / role | P1 / ui-engineer (app), shell handoff for native lifecycle |
 | Depends on | R0-02, R0-05, R0-07 |
 | Spec refs | ARCHITECTURE/00,01,03; DEVOPS/00; TESTING/00 |
-| Spec required | Yes |
+| Spec required | Yes — [draft spec](../MEMORY/specs/R0-09-lifecycle-tray-resources.md), pending architect/QA review |
 
 Acceptance: explicit Rust composition, single-instance signalling, tray/event-loop integration, redacted rolling logs, independent restore mode that bypasses renderer startup, Guard lifecycle and panic/abort recovery distinction; idle no-redraw evidence; App + Guard memory, cold/warm startup and installed/download sizes measured. Propose Q-20 budgets from results, not from Gemini claims.
 

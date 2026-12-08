@@ -8,6 +8,12 @@ Format loosely follows Keep a Changelog. Dates are absolute. There is no release
 
 ## Unreleased
 
+### 2026-12-09 - Round 3 coverage and R0-07/R0-09 draft specs ([record](./records/2026-12-09-e20-codex-round3.md))
+
+- **Added:** draft specs for R0-07 (renderer, transparency, accessibility, drops) and R0-09 (lifecycle, tray, resources), pending review; Q-19..Q-22 stay open.
+- **Added:** seven regressions across R0-05, R0-06, R0-08, R1-01, R1-02 and R1-03; all passed on existing code (coverage, no behaviour change).
+- **Process:** owner instructed a 10-agent round with direct merge to main, overriding the WIP limit of 3 for this round.
+
 ### 2026-12-09 - Hook disable fix and owned icon pixels ([record](./records/2026-12-09-e10-codex-next-round.md))
 
 - **Fixed:** a disabled or shut-down hook callback no longer reads the deferred mouse message before forwarding (R0-08).

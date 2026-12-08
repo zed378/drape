@@ -10,6 +10,16 @@ Current status is in [`../TASKS/PROGRESS.md`](../TASKS/PROGRESS.md), not here.
 
 | Date | Task | Record | Hook |
 |---|---|---|---|
+| 2026-12-09 | R0-05..R1-03 | [Codex round 3](./records/2026-12-09-e20-codex-round3.md) | Owner-requested 10-agent round run with 9 agents; 7 regressions, 2 draft specs; merged directly to main. |
+| 2026-12-09 | R0-05 | [Simultaneous restore/startup](./records/2026-12-09-R0-05-recovery-r3.md) | Restore and startup coordination regression; coverage only. |
+| 2026-12-09 | R0-06 | [Oversized cache entry](./records/2026-12-09-R0-06-cache-r3.md) | Over-budget icon entries refused without evicting others; coverage only. |
+| 2026-12-09 | R0-06 | [Show-system metadata](./records/2026-12-09-R0-06-enum-r3.md) | Show-system metadata does not enable hidden entries; coverage only. |
+| 2026-12-09 | R0-07 | [R0-07 draft spec](./records/2026-12-09-R0-07-spec-r3.md) | Renderer/transparency/UIA/drop spike spec drafted; Q-19..Q-22 left open. |
+| 2026-12-09 | R0-08 | [Overflow clears double-click](./records/2026-12-09-R0-08-state-r3.md) | Queue overflow clears double-click candidates; coverage only. |
+| 2026-12-09 | R0-09 | [R0-09 draft spec](./records/2026-12-09-R0-09-spec-r3.md) | Lifecycle/tray/resource baseline spec drafted; no tray crate or budget chosen. |
+| 2026-12-09 | R1-01 | [Empty snapshot validity](./records/2026-12-09-R1-01-domain-r3.md) | Empty Drape snapshot valid and preserves layout; coverage only. |
+| 2026-12-09 | R1-02 | [Nested unknown on removal](./records/2026-12-09-R1-02-limits-r3.md) | Nested unknown properties dropped only for removed items; coverage only. |
+| 2026-12-09 | R1-03 | [Ambiguous monitor fallback](./records/2026-12-09-R1-03-layout-r3.md) | Stored fractions on ambiguous monitor; reconnect restores home; coverage only. |
 | 2026-12-09 | R0-05 / R0-06 / R0-08 | [Codex next round](./records/2026-12-09-e10-codex-next-round.md) | Main 139c022 base; R1-02 to REVIEW, R0-08 to WIP; format/Clippy, workspace tests and boundaries pass. |
 | 2026-12-09 | R0-05 | [Host-loss suspension](./records/2026-12-09-R0-05-guard-loss.md) | Suspension survives late replies, restore and restart; Hide/Rearm still fail. Coverage only. |
 | 2026-12-09 | R0-06 | [Owned pixel conversion](./records/2026-12-09-R0-06-owned-pixels.md) | Worker responses convert to IconBitmap with request limit and explicit alpha; size mismatch rejected. |

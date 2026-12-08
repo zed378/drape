@@ -38,6 +38,14 @@ Current continuation: R0-06 adds a bounded STA icon worker that intentionally re
 
 ## Next work
 
+Codex round e20 (2026-12-09): owner instruction "lanjutkan implementasi dengan
+10 agen codex" overrides the WIP limit of 3 for this round only, and the owner
+asked for direct merges to main without PRs. Nine independent file scopes were
+found (no tenth without overlap or busywork): R0-05, R0-06 cache, R0-06
+enumeration, R0-08 state, R1-01, R1-02, R1-03 regressions and draft R0-07/R0-09
+specs. All seven regressions passed on existing code. Specs are drafts pending
+architect/QA review. See the [e20 record](../MEMORY/records/2026-12-09-e20-codex-round3.md).
+
 Codex round e10 (2026-12-09), based on main 139c022 after the e00 round was
 merged: R1-02 moved to REVIEW (partial) and R0-08 re-entered WIP to keep the
 limit at three. Three wrapper-bounded Codex sessions (17/18/14 of 20 tool
