@@ -247,6 +247,21 @@ mod tests {
     }
 
     #[test]
+    fn cache_rejects_entry_over_byte_budget_without_evicting_existing_entries() {
+        let mut cache = IconCache::new(8, 2);
+        assert!(cache.insert(key("a", 1, 0), bitmap(1, 1)));
+        assert!(cache.insert(key("b", 1, 0), bitmap(1, 2)));
+
+        assert!(!cache.insert(key("c", 3, 0), bitmap(3, 3)));
+
+        assert_eq!(cache.get(&key("a", 1, 0)).unwrap().pixels(), &[1; 4]);
+        assert_eq!(cache.get(&key("b", 1, 0)).unwrap().pixels(), &[2; 4]);
+        assert!(cache.get(&key("c", 3, 0)).is_none());
+        assert_eq!(cache.len(), 2);
+        assert_eq!(cache.pixel_bytes(), 8);
+    }
+
+    #[test]
     fn cache_keys_distinguish_scale_revision_and_literal_identity() {
         let mut cache = IconCache::new(64, 4);
         for (entry, value) in [
