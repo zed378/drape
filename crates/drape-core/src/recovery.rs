@@ -1157,6 +1157,36 @@ mod tests {
     }
 
     #[test]
+    fn simultaneous_restore_and_startup_keeps_single_pending_recovery() {
+        let mut m = machine();
+        let started = acquire(
+            &mut m,
+            snapshot(
+                RecordClass::Active,
+                OwnerClass::Absent,
+                Authority::NewlyGranted(2),
+            ),
+        );
+        let pending = started.effect.expect("recovery write must be pending");
+        assert_eq!(pending.kind, EffectKind::WriteRestorePending);
+
+        let before = m;
+        for event in [Event::Restore, Event::Start(Purpose::Normal)] {
+            assert_eq!(m.step(event), Transition::default());
+            assert_eq!(m, before);
+        }
+
+        assert_eq!(
+            m.step(Event::Reply {
+                id: pending.id,
+                reply: Reply::Done,
+            })
+            .result,
+            Some(Outcome::ReadyForRecovery)
+        );
+    }
+
+    #[test]
     fn duplicate_restore_preserves_ready_recovery_handoff() {
         let mut m = machine();
         acquire(
