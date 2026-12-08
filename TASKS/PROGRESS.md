@@ -38,6 +38,13 @@ Current continuation: R0-06 adds a bounded STA icon worker that intentionally re
 
 ## Next work
 
+Codex round (2026-12-09): three wrapper-bounded Codex sessions (20 tool actions
+each) continued the same three WIP tasks from a snapshot of the 2026-11-30
+working state: R0-05 replay coverage, R0-06 pure DIB normalization and an R1-02
+`missingSince` precision fix. Merged result passes format, Clippy, 310 workspace
+tests and 8 boundaries; independent review and native evidence pending. See the
+[e00 record](../MEMORY/records/2026-12-09-e00-codex-parallel-continuation.md).
+
 Current parallel round (2026-11-30): `recovery_d1` and `icons_d2` own disjoint
 source files; `qa_d3` owns the sole sequential validation queue. All three
 acknowledged full assignments, resolving the prior dispatch blocker. Each session

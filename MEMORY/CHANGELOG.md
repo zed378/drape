@@ -8,6 +8,13 @@ Format loosely follows Keep a Changelog. Dates are absolute. There is no release
 
 ## Unreleased
 
+### 2026-12-09 - Timestamp precision, DIB normalization and replay coverage ([record](./records/2026-12-09-e00-codex-parallel-continuation.md))
+
+- **Fixed:** duplicate memberships whose `missingSince` differs below millisecond precision now load read-only instead of writable (R1-02).
+- **Added:** pure `icon_pixels` normalization from bottom-up shell DIBs to top-down straight-alpha Bgra8, not yet wired (R0-06).
+- **Added:** regression for replayed cleanup acknowledgements in the recovery prototype (R0-05).
+- **Verification:** format, warning-denied Clippy, 310 workspace tests and 8 boundary tests pass. Native evidence and independent review pending.
+
 ### 2026-11-30 - Snapshot identity and native path admission ([record](./records/2026-11-30-d00-parallel-continuation.md))
 
 - **Fixed:** pure recovery rejects zero-owner snapshots before adopting authority, terminal Safe or supersession evidence.

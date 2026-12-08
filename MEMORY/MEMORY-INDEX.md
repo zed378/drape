@@ -10,6 +10,10 @@ Current status is in [`../TASKS/PROGRESS.md`](../TASKS/PROGRESS.md), not here.
 
 | Date | Task | Record | Hook |
 |---|---|---|---|
+| 2026-12-09 | R0-05 / R0-06 / R1-02 | [Codex parallel continuation](./records/2026-12-09-e00-codex-parallel-continuation.md) | Snapshot base, wrapper-enforced 20-action Codex sessions; fmt/Clippy, 310 workspace tests and 8 boundaries pass. |
+| 2026-12-09 | R0-05 | [Replayed cleanup acknowledgement](./records/2026-12-09-R0-05-protocol-gap.md) | Accepted disarm/release replies replayed change nothing; passed on existing code. |
+| 2026-12-09 | R0-06 | [DIB pixel normalization](./records/2026-12-09-R0-06-icon-pixels.md) | Pure bottom-up DIB to top-down straight-alpha Bgra8 for explicit alpha policy; not wired. |
+| 2026-12-09 | R1-02 | [missingSince precision conflicts](./records/2026-12-09-R1-02-fixture-gap.md) | Sub-millisecond missingSince conflicts now force read-only; offset/fraction fixtures. |
 | 2026-11-30 | R0-05 / R0-06 | [Final successor verification](./records/2026-11-30-d05-final-qa.md) | Existing runner finished: 8 boundaries and coverage gates pass; Core lines 95.65%, regions 94.19%; final documentation verification. |
 | 2026-11-30 | R0-05 | [Zero-owner snapshot validation](./records/2026-11-30-d01-recovery-continuation.md) | Existing identity rejection moved before authority and terminal-state adoption after compiled RED. |
 | 2026-11-30 | R0-06 | [Bounded path admission](./records/2026-11-30-d02-icon-continuation.md) | Empty/NUL/oversized native paths reject before queue; literal UTF-16 control retained. |
