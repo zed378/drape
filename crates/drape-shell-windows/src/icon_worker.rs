@@ -1,8 +1,10 @@
 //! Bounded, single-threaded STA dispatch for the synchronous shell icon probe.
 //!
 //! This returns raw DIB bytes. Channel order and alpha semantics remain unverified,
-//! so callers must not reinterpret the response as a Core `IconBitmap` or UI image.
+//! so callers convert only through `ShellIconResponse::into_icon_bitmap` with an
+//! explicit `DibAlpha` choice, never by reinterpreting the raw bytes.
 
+use crate::icon_pixels::{DibAlpha, normalize_dib};
 use crate::shell_items::{ShellIconDib, probe_shell_icon};
 use drape_core::domain::Guid;
 use drape_core::ports::{Cancellation, OperationId, PortError};
@@ -30,7 +32,31 @@ pub struct ShellIconRequest {
 pub struct ShellIconResponse {
     pub operation: OperationId,
     pub item: Guid,
+    pixel_size: u32,
+    byte_limit: usize,
     pub dib: ShellIconDib,
+}
+
+impl ShellIconResponse {
+    /// Consumes the native result and converts its pixels using the request budget.
+    /// The caller explicitly selects the alpha interpretation.
+    pub fn into_icon_bitmap(
+        self,
+        alpha: DibAlpha,
+    ) -> Result<((OperationId, Guid), drape_core::domain::IconBitmap), PortError> {
+        let Self {
+            operation,
+            item,
+            pixel_size,
+            byte_limit,
+            dib,
+        } = self;
+        if dib.width != pixel_size || dib.height != pixel_size {
+            return Err(PortError::LimitExceeded);
+        }
+        let bitmap = normalize_dib(&dib, alpha, byte_limit)?;
+        Ok(((operation, item), bitmap))
+    }
 }
 
 /// A single pending shell-icon response; native work is owned by its worker.
@@ -249,6 +275,8 @@ where
                         Ok(ShellIconResponse {
                             operation: request.operation,
                             item: request.item,
+                            pixel_size: request.pixel_size,
+                            byte_limit: request.byte_limit,
                             dib,
                         })
                     });
@@ -319,6 +347,8 @@ mod tests {
         let late_result = sender.send(Ok(ShellIconResponse {
             operation: request.operation,
             item: request.item,
+            pixel_size: request.pixel_size,
+            byte_limit: request.byte_limit,
             dib: dib(),
         }));
         assert!(
@@ -607,6 +637,85 @@ mod tests {
                 "probe output must respect dimensions, buffer shape, and byte budget"
             );
         }
+    }
+
+    #[test]
+    fn worker_result_converts_to_owned_top_down_bitmap() {
+        let request = ShellIconRequest {
+            pixel_size: 2,
+            byte_limit: 16,
+            ..request()
+        };
+        let response = ShellIconResponse {
+            operation: request.operation,
+            item: request.item,
+            pixel_size: request.pixel_size,
+            byte_limit: request.byte_limit,
+            dib: ShellIconDib {
+                width: 2,
+                height: 2,
+                stride: 8,
+                bottom_up_bgrx: vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+            },
+        };
+        let ((operation, item), bitmap) = response
+            .into_icon_bitmap(crate::icon_pixels::DibAlpha::Straight)
+            .unwrap();
+        assert_eq!((operation, item), (request.operation, request.item));
+        assert_eq!(
+            bitmap.pixels(),
+            &[9, 10, 11, 12, 13, 14, 15, 16, 1, 2, 3, 4, 5, 6, 7, 8]
+        );
+    }
+
+    #[test]
+    fn conversion_uses_request_byte_limit() {
+        let request = ShellIconRequest {
+            pixel_size: 1,
+            byte_limit: 3,
+            ..request()
+        };
+        let response = ShellIconResponse {
+            operation: request.operation,
+            item: request.item,
+            pixel_size: request.pixel_size,
+            byte_limit: request.byte_limit,
+            dib: ShellIconDib {
+                width: 1,
+                height: 1,
+                stride: 4,
+                bottom_up_bgrx: vec![0; 4],
+            },
+        };
+        assert_eq!(
+            response.into_icon_bitmap(crate::icon_pixels::DibAlpha::Opaque),
+            Err(PortError::LimitExceeded)
+        );
+    }
+
+    #[test]
+    fn conversion_rejects_mismatched_request_dimensions() {
+        let request = ShellIconRequest {
+            pixel_size: 2,
+            byte_limit: 16,
+            ..request()
+        };
+        let response = ShellIconResponse {
+            operation: request.operation,
+            item: request.item,
+            pixel_size: request.pixel_size,
+            byte_limit: request.byte_limit,
+            dib: ShellIconDib {
+                width: 1,
+                height: 1,
+                stride: 4,
+                bottom_up_bgrx: vec![0; 4],
+            },
+        };
+        assert_eq!(
+            response.into_icon_bitmap(crate::icon_pixels::DibAlpha::Opaque),
+            Err(PortError::LimitExceeded)
+        );
     }
 
     #[test]
