@@ -64,3 +64,9 @@ IPC, real desktop icons, native pixel output, OneDrive/provider behaviour,
 native filesystem publication, Windows 10/11 build/DPI/monitor matrix.
 No desktop mutation, Explorer control, registry change or real user config was
 used. No task becomes DONE; independent different-role review is pending.
+
+## Follow-up: Rust Windows CI boundary check (2026-12-09)
+
+The hosted `Rust Windows x64 gates` job failed in `scripts/check-rust-boundaries.py` on this branch and on `main` alike: `cargo metadata --offline --locked` exited 101 because the Windows build only downloads Windows-target crates, while metadata resolves every target. The mutation tests also used `cargo generate-lockfile --offline`, which re-resolves every package from the local index cache and fails when that cache lacks newer versions.
+
+Fix: the workflow runs `cargo fetch --locked` before the boundary check, and mutation graphs use `cargo metadata --offline` without `--locked` on the copied lockfile, so only the injected edge (already locked) is added. Reproduced on Linux with a fresh `CARGO_HOME`: metadata failed with 101 before the fetch and succeeded after; all 8 boundary tests then passed. Hosted Windows rerun pending at the time of writing.

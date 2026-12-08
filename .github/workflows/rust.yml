@@ -70,6 +70,11 @@ jobs:
           cargo test --workspace --locked 2>&1 | Tee-Object coverage/workspace-tests.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      # cargo metadata --offline resolves every target's dependencies; the
+      # Windows build only downloads Windows ones, so fetch the rest first.
+      - name: Fetch all-target dependencies for offline metadata
+        run: cargo fetch --locked
+
       - name: Architecture and real dependency mutations
         run: python scripts/check-rust-boundaries.py
 

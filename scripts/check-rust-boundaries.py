@@ -105,8 +105,11 @@ class CargoBoundaries(unittest.TestCase):
             shutil.copytree(ROOT / "crates", root / "crates")
             with (root / "crates" / crate / "Cargo.toml").open("a") as output:
                 output.write(dependency)
-            cargo(root, "generate-lockfile", "--offline")
-            return metadata(root)
+            # Not generate-lockfile: that re-resolves every package from the
+            # local index cache and fails offline when the cache lacks newer
+            # versions. Metadata without --locked keeps the copied lock and
+            # only records the injected edge, whose package is already locked.
+            return json.loads(cargo(root, "metadata", "--offline", "--format-version", "1"))
 
     def test_forbidden_core_ui_dependency_mutation_is_rejected(self):
         failures = violations(self.mutation_graph("drape-core",
