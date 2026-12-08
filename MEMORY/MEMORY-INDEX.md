@@ -10,6 +10,10 @@ Current status is in [`../TASKS/PROGRESS.md`](../TASKS/PROGRESS.md), not here.
 
 | Date | Task | Record | Hook |
 |---|---|---|---|
+| 2026-12-09 | R0-05 / R0-06 / R0-08 | [Codex next round](./records/2026-12-09-e10-codex-next-round.md) | Main 139c022 base; R1-02 to REVIEW, R0-08 to WIP; format/Clippy, workspace tests and boundaries pass. |
+| 2026-12-09 | R0-05 | [Host-loss suspension](./records/2026-12-09-R0-05-guard-loss.md) | Suspension survives late replies, restore and restart; Hide/Rearm still fail. Coverage only. |
+| 2026-12-09 | R0-06 | [Owned pixel conversion](./records/2026-12-09-R0-06-owned-pixels.md) | Worker responses convert to IconBitmap with request limit and explicit alpha; size mismatch rejected. |
+| 2026-12-09 | R0-08 | [Disabled callback reads](./records/2026-12-09-R0-08-hook-gap.md) | Disabled callbacks read input before refusing it; fixed after RED. |
 | 2026-12-09 | R0-05 / R0-06 / R1-02 | [Codex parallel continuation](./records/2026-12-09-e00-codex-parallel-continuation.md) | Snapshot base, wrapper-enforced 20-action Codex sessions; fmt/Clippy, 310 workspace tests and 8 boundaries pass. |
 | 2026-12-09 | R0-05 | [Replayed cleanup acknowledgement](./records/2026-12-09-R0-05-protocol-gap.md) | Accepted disarm/release replies replayed change nothing; passed on existing code. |
 | 2026-12-09 | R0-06 | [DIB pixel normalization](./records/2026-12-09-R0-06-icon-pixels.md) | Pure bottom-up DIB to top-down straight-alpha Bgra8 for explicit alpha policy; not wired. |

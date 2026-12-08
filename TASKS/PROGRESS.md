@@ -14,15 +14,15 @@ Legacy P1-04 partial UI and P0-03–P0-07 VM-pending harnesses are superseded as
 
 | ID | Work | Owner | Started |
 |---|---|---|---|
-| R0-05 | Zero-owner validation before state adoption reviewed and verified; native recovery/integration pending | core-engineer (recovery_d1; handoff complete) | 2026-11-30 |
-| R1-02 | Experimental read-only native reader and fallible allocation; drive-mapping confinement/publication/App integration remain gated | shell-engineer-windows (a08_reader_hardening; handoff from a03_filesystem) | 2026-11-30 |
-| R0-06 | Native path queue admission reviewed and verified; provider/UI/native matrix pending | shell-engineer-windows (icons_d2; handoff complete) | 2026-11-30 |
+| R0-05 | Replay and host-loss suspension coverage added 2026-12-09; native recovery/integration pending | core-engineer (Codex e10) | 2026-11-30 |
+| R0-08 | Disabled callbacks no longer read deferred input (RED/GREEN); native WH_MOUSE_LL and VM matrix pending | hook-consumer (Codex e10) | 2026-12-09 |
+| R0-06 | Pure DIB normalization and owned IconBitmap conversion added 2026-12-09; native pixel semantics, provider/UI and VM matrix pending | shell-engineer-windows (Codex e10) | 2026-11-30 |
 
 ## Review
 
 | ID | Work | Owner | Status |
 |---|---|---|---|
-| R0-08 | Deferred callback-data read and panic-safe forwarding (partial) | hook-consumer | 27 hook tests; 50 shell tests, 110 workspace tests, locked build/format/Clippy and 7 boundary tests pass; native WH_MOUSE_LL integration and VM matrix pending |
+| R1-02 | Read-only native reader, fixture coverage and missingSince precision fix (partial) | shell-engineer-windows / core-engineer | [e00](../MEMORY/records/2026-12-09-e00-codex-parallel-continuation.md): format/Clippy, 310 workspace tests; drive-mapping confinement, publication and App wiring remain gated |
 | R1-01 | Domain models, neutral ports, snapshot, filesystem fake, ConfigStore contract and fake (partial) | core-engineer | [ConfigStore record](../MEMORY/records/2026-11-26-R1-01-config-store-contract.md): architect review ACCEPT, 126 workspace tests, 7 boundary tests; native port contracts and R1-02 dependency decision pending |
 | R0-04 | Slint native-handle diagnostic (partial spike) | shell-engineer-windows | Isolated locked Release/format/Clippy and 2 CLI tests pass; architect/QA static review passed; full native hosting and Windows matrix pending |
 | R0-03 | Rust CI and quality gates | release-engineer | QA/static review and local gates passed; integrated on main; hosted Actions pending |
@@ -37,6 +37,13 @@ Testing policy for this owner-authorised continuation: one active dedicated QA a
 Current continuation: R0-06 adds a bounded STA icon worker that intentionally returns raw DIB data pending verified pixel semantics; R0-08 defers callback-data reads for negative hook codes and contains adapter panics while forwarding. Both passed sequential QA and remain partial pending native integration and VM evidence. R1-01 remains partial: the ConfigStore contract is [added and reviewed](../MEMORY/records/2026-11-26-R1-01-config-store-contract.md). R1-02 started under [ADR-031](../MEMORY/DECISIONS.md) and its [service](../MEMORY/records/2026-11-26-R1-02-persistence-service.md) is in REVIEW against the fake. A [cross-review](../MEMORY/records/2026-11-26-claude-cross-review.md) lists open findings. R0-05's recovery spec was [revised](../MEMORY/records/2026-11-26-R0-05-spec-revision.md) under ADR-032 and is not yet accepted; native API and VM evidence remain open. See the [current parallel continuation record](../MEMORY/records/2026-11-26-parallel-r0-06-r0-08-worker-callback.md), the [earlier bounded-adapter record](../MEMORY/records/2026-11-26-parallel-r0-06-r0-08-follow-up.md) and [prior continuation evidence](../MEMORY/records/2026-11-25-autonomous-continuation.md).
 
 ## Next work
+
+Codex round e10 (2026-12-09), based on main 139c022 after the e00 round was
+merged: R1-02 moved to REVIEW (partial) and R0-08 re-entered WIP to keep the
+limit at three. Three wrapper-bounded Codex sessions (17/18/14 of 20 tool
+actions): R0-05 host-loss suspension coverage, R0-06 owned `IconBitmap`
+conversion, R0-08 fix for disabled callbacks reading input. See the
+[e10 record](../MEMORY/records/2026-12-09-e10-codex-next-round.md).
 
 Codex round (2026-12-09): three wrapper-bounded Codex sessions (20 tool actions
 each) continued the same three WIP tasks from a snapshot of the 2026-11-30

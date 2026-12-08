@@ -8,6 +8,13 @@ Format loosely follows Keep a Changelog. Dates are absolute. There is no release
 
 ## Unreleased
 
+### 2026-12-09 - Hook disable fix and owned icon pixels ([record](./records/2026-12-09-e10-codex-next-round.md))
+
+- **Fixed:** a disabled or shut-down hook callback no longer reads the deferred mouse message before forwarding (R0-08).
+- **Added:** `ShellIconResponse::into_icon_bitmap` converts worker results to owned `IconBitmap` with an explicit alpha policy (R0-06).
+- **Added:** host-loss suspension regression in the recovery prototype (R0-05).
+- **Pending:** native evidence and independent review; no task DONE.
+
 ### 2026-12-09 - Timestamp precision, DIB normalization and replay coverage ([record](./records/2026-12-09-e00-codex-parallel-continuation.md))
 
 - **Fixed:** duplicate memberships whose `missingSince` differs below millisecond precision now load read-only instead of writable (R1-02).
