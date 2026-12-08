@@ -170,6 +170,31 @@ fn ambiguous_ids_use_unique_primary_and_invalid_fallback_topologies_fail() {
 }
 
 #[test]
+fn ambiguous_monitor_fallback_uses_stored_fractions_and_reconnect_restores_home() {
+    let original = stored();
+    let first = monitor("original", [0., 0., 1000., 500.], 96., false);
+    let second = monitor("original", [1000., 0., 1000., 500.], 96., false);
+    let primary = monitor("primary", [-1200., 0., 800., 400.], 144., true);
+
+    let fallback = resolve(&original, &[first, second, primary]).unwrap();
+    assert_eq!(fallback.reason(), Resolution::AmbiguousMonitor);
+    assert_eq!(fallback.bounds().monitor_id(), "primary");
+    assert_eq!(fallback.bounds().rectangle(), [160., 80., 320., 160.]);
+    assert_eq!(
+        fallback.global_rectangle().unwrap().values(),
+        [-1040., 80., 320., 160.]
+    );
+
+    let returned = resolve(
+        &original,
+        &[monitor("original", [-800., -600., 1000., 500.], 96., true)],
+    )
+    .unwrap();
+    assert_eq!(returned.reason(), Resolution::Exact);
+    assert_eq!(returned.bounds(), original.bounds());
+}
+
+#[test]
 fn matching_is_opaque_and_does_not_guess_case_or_device_aliases() {
     let result = resolve(
         &stored(),

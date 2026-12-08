@@ -801,6 +801,64 @@ mod tests {
     }
 
     #[test]
+    fn consumer_overflow_clears_candidate_before_accepting_new_clicks() {
+        let queue = HookQueue::new(NonZeroUsize::new(2).unwrap()).unwrap();
+        let context = std::cell::Cell::new(consumer_context(true, 7));
+        let mut consumer = initialized_consumer(&queue, context.get());
+        let mut dispatched = Vec::new();
+
+        for event in click_samples(10, 20) {
+            assert_eq!(queue.try_push(event), Admission::Enqueued);
+            assert_eq!(
+                consume_one(
+                    &mut consumer,
+                    &queue,
+                    &context,
+                    |_, _| empty(7),
+                    &mut dispatched,
+                ),
+                ConsumerOutcome::SampleConsumed
+            );
+        }
+        assert!(consumer.recognizer.candidate.is_some());
+
+        for event in click_samples(30, 40) {
+            assert_eq!(queue.try_push(event), Admission::Enqueued);
+        }
+        assert_eq!(
+            queue.try_push(sample(ButtonEvent::LeftDown, -5, 10, 50)),
+            Admission::Dropped
+        );
+        assert_eq!(
+            consume_one(
+                &mut consumer,
+                &queue,
+                &context,
+                |_, _| empty(7),
+                &mut dispatched,
+            ),
+            ConsumerOutcome::Reset
+        );
+        assert!(consumer.recognizer.candidate.is_none());
+        assert!(dispatched.is_empty());
+
+        for event in click_samples(60, 70) {
+            assert_eq!(queue.try_push(event), Admission::Enqueued);
+            assert_eq!(
+                consume_one(
+                    &mut consumer,
+                    &queue,
+                    &context,
+                    |_, _| empty(7),
+                    &mut dispatched,
+                ),
+                ConsumerOutcome::SampleConsumed
+            );
+        }
+        assert!(dispatched.is_empty());
+    }
+
+    #[test]
     fn consumer_revalidates_generation_after_hit_test_and_resets_queued_samples() {
         let queue = HookQueue::new(NonZeroUsize::new(4).unwrap()).unwrap();
         let context = std::cell::Cell::new(consumer_context(true, 7));

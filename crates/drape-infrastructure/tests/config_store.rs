@@ -271,6 +271,29 @@ fn schema_v1_round_trip_preserves_nested_unknown_values_and_numeric_precision() 
 }
 
 #[test]
+fn removing_item_discards_nested_unknown_properties_only_for_removed_element() {
+    let text = patched(|value| {
+        value["futureRoot"] = json!({ "keep": true });
+        value["drapes"][0]["items"][0]["path"] = json!(r"C:\Fixtures\Desktop\a.txt");
+        value["drapes"][0]["items"][0]["futureNested"] = json!({ "version": 3 });
+    });
+    let (files, mut store) = seeded(&text);
+    let config = loaded(&mut store);
+    let item_id = config.drapes()[0].items()[0].id();
+    let drape = config.drapes()[0].remove_item(item_id);
+    let changed = config.replace_drape(drape).unwrap();
+
+    assert_committed(save(&mut store, &changed));
+
+    let saved = current(&files);
+    let items = saved["drapes"][0]["items"].as_array().unwrap();
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0]["path"], json!(r"\\server\share\Desktop\app.lnk"));
+    assert!(items[0].get("futureNested").is_none());
+    assert_eq!(saved["futureRoot"], json!({ "keep": true }));
+}
+
+#[test]
 fn changed_values_use_written_forms_and_update_each_present_alias() {
     let (files, mut store) = seeded(EXTENDED);
     let config = loaded(&mut store);

@@ -247,6 +247,19 @@ fn drape_snapshot_rejects_duplicate_membership_and_layout_values_are_preserved()
 }
 
 #[test]
+fn empty_drape_snapshot_is_valid_and_preserves_layout_values() {
+    let saved_bounds = bounds();
+    let saved_style = Style::default();
+    let snapshot =
+        DrapeSnapshot::new(id(2), saved_bounds.clone(), saved_style.clone(), vec![]).unwrap();
+
+    assert_eq!(snapshot.drape_id(), id(2));
+    assert_eq!(snapshot.bounds(), &saved_bounds);
+    assert_eq!(snapshot.style(), &saved_style);
+    assert!(snapshot.items().is_empty());
+}
+
+#[test]
 fn config_rejects_empty_pages_duplicate_ids_unknown_pages_and_membership() {
     let page = Page::new(id(1), "Main".into(), 0).unwrap();
     assert!(DomainConfig::new(1, vec![], vec![]).is_err());

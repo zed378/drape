@@ -450,6 +450,21 @@ mod tests {
     }
 
     #[test]
+    fn metadata_show_system_does_not_enable_hidden_entries() {
+        let root = OsStr::new("C:\\Desktop");
+        let mut scan = accumulator(2, 2, 1000);
+        scan.visibility.show_system = true;
+
+        scan.observe(root, &name("hidden"), FILE_ATTRIBUTE_HIDDEN.0)
+            .unwrap();
+        scan.observe(root, &name("system"), FILE_ATTRIBUTE_SYSTEM.0)
+            .unwrap();
+
+        assert_eq!(scan.entries.len(), 1);
+        assert_eq!(scan.entries[0].path, PathBuf::from(root).join("system"));
+    }
+
+    #[test]
     fn metadata_preserves_literal_utf16_and_classifies_without_opening_children() {
         let root = OsStr::new("\\\\server\\share\\Desktop");
         let mut scan = accumulator(4, 4, 1000);
