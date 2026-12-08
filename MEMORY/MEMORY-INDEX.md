@@ -10,8 +10,71 @@ Current status is in [`../TASKS/PROGRESS.md`](../TASKS/PROGRESS.md), not here.
 
 | Date | Task | Record | Hook |
 |---|---|---|---|
+| 2026-12-09 | R0-05 / R0-06 / R1-02 | [Codex parallel continuation](./records/2026-12-09-e00-codex-parallel-continuation.md) | Snapshot base, wrapper-enforced 20-action Codex sessions; fmt/Clippy, 310 workspace tests and 8 boundaries pass. |
+| 2026-12-09 | R0-05 | [Replayed cleanup acknowledgement](./records/2026-12-09-R0-05-protocol-gap.md) | Accepted disarm/release replies replayed change nothing; passed on existing code. |
+| 2026-12-09 | R0-06 | [DIB pixel normalization](./records/2026-12-09-R0-06-icon-pixels.md) | Pure bottom-up DIB to top-down straight-alpha Bgra8 for explicit alpha policy; not wired. |
+| 2026-12-09 | R1-02 | [missingSince precision conflicts](./records/2026-12-09-R1-02-fixture-gap.md) | Sub-millisecond missingSince conflicts now force read-only; offset/fraction fixtures. |
+| 2026-11-30 | R0-05 / R0-06 | [Final successor verification](./records/2026-11-30-d05-final-qa.md) | Existing runner finished: 8 boundaries and coverage gates pass; Core lines 95.65%, regions 94.19%; final documentation verification. |
+| 2026-11-30 | R0-05 | [Zero-owner snapshot validation](./records/2026-11-30-d01-recovery-continuation.md) | Existing identity rejection moved before authority and terminal-state adoption after compiled RED. |
+| 2026-11-30 | R0-06 | [Bounded path admission](./records/2026-11-30-d02-icon-continuation.md) | Empty/NUL/oversized native paths reject before queue; literal UTF-16 control retained. |
+| 2026-11-30 | R0-05 / R0-06 | [Compiled RED handoff](./records/2026-11-30-d03-continuation-qa.md) | Both regressions compiled and failed as intended before fixes; sole QA handoff at 20 turns. |
+| 2026-11-30 | R0-05 / R0-06 | [Successor final QA](./records/2026-11-30-d04-final-qa.md) | 39 recovery/14 icons GREEN; mutations restored; Release/format/Clippy, 319 workspace and 122 feature tests pass; final runner handed to d05. |
+| 2026-11-30 | R0-05 / R0-06 | [Parallel bounded continuation](./records/2026-11-30-d00-parallel-continuation.md) | Zero-owner and path-admission corrections verified; 319 workspace tests, 8 boundaries, 95.65% Core lines, sole QA and 20-turn caps. |
+| 2026-11-30 | R0-05 / R0-06 | [Parallel dispatch blocker](./records/2026-11-30-c00-dispatch-blocker.md) | Child sessions received empty assignments despite retries; no source changes or new QA claims. |
+| 2026-11-30 | R0-05 / R0-06 | [Parallel implementation continuation](./records/2026-11-30-b00-parallel-continuation.md) | Recovery fencing and icon admission verified; 315 workspace tests, 95.38% Core lines, 20-turn session caps and sole serial QA. |
+| 2026-11-30 | R0-05 | [Acquisition failure reconciliation](./records/2026-11-30-b01-recovery-continuation.md) | Retained succession fences failed acquisition before retry; compiled RED and bounded source correction. |
+| 2026-11-30 | R0-06 | [Icon queue admission](./records/2026-11-30-b02-icon-continuation.md) | Impossible pixel requests rejected before queue admission; tests-first implementation and limits. |
+| 2026-11-30 | R0-05 / R0-06 | [Current serial QA](./records/2026-11-30-b03-continuation-qa.md) | Current regression, mutation and integrated gate evidence; prior a20 checkpoint is historical. |
+| 2026-11-30 | R0-05 / R0-06 | [Final QA handoff](./records/2026-11-30-b04-final-qa.md) | Existing runner completed: Release/format/Clippy, 315 workspace tests, 120 feature tests, 8 boundaries and 95.38% Core lines. |
+| 2026-11-30 | R0-05 / R1-02 / R0 follow-up | [Ten-agent continuation](./records/2026-11-30-ten-agent-continuation.md) | Ten sessions in bounded waves, 20-turn caps, preserved dirty baseline and sole sequential QA; current evidence tracked here. |
+| 2026-11-30 | R0-05 / R1-02 | [Architecture scope review](./records/2026-11-30-a01-architecture-review.md) | Pure recovery and current-only native read scopes approved; backup layout contradiction retained. |
+| 2026-11-30 | R0-05 | [Supersession retention](./records/2026-11-30-a02-recovery-implementation.md) | Accepted Superseded survives owner mediation; tests-first implementation and native limits. |
+| 2026-11-30 | R1-02 | [Experimental native reader](./records/2026-11-30-a03-filesystem-implementation.md) | Read-only NTFS current-config reader, no publication or capability authority. |
+| 2026-11-30 | R0-05 / R1-02 / R0-06 | [Initial sequential QA](./records/2026-11-30-a04-initial-qa.md) | Compiled RED evidence, 46 recovery tests and persisted sole-queue handoff. |
+| 2026-11-30 | R0-06 | [Non-blocking icon requests](./records/2026-11-30-a05-icon-requests.md) | Pending handles, cancellation and Drop abandonment; raw DIB semantics unchanged. |
+| 2026-11-30 | R0-05 / R1-02 | [Independent native/source review](./records/2026-11-30-a06-native-review.md) | Recovery accepted; reader fallible allocation and native protection tests requested. |
+| 2026-11-30 | R0-05 / R1-02 / R0-06 | [Continuation sequential QA](./records/2026-11-30-a07-continuation-qa.md) | Icon tests-first RED, frozen-source verification queue and exact-byte restoration evidence. |
+| 2026-11-30 | R1-02 | [Reader allocation and protection hardening](./records/2026-11-30-a08-reader-hardening.md) | Fallible read/revision buffers and isolated native negatives; DOS drive mapping remains a production blocker. |
+| 2026-11-30 | R0-06 / R1-02 | [Integration review and icon repair](./records/2026-11-30-a09-integration-review.md) | Explicit late-result receiver handoff, bounded source review and remaining task dependencies. |
+| 2026-11-30 | R0-05 / R1-02 / R0-06 | [Final sequential QA](./records/2026-11-30-a10-final-qa.md) | Final tests-first correction, focused suites, mutation restoration and integrated gate evidence. |
+| 2026-11-27 | R0-05 / R1-02 | [Next parallel round](./records/2026-11-27-parallel-next.md) | Disjoint continuation, 20-turn sessions and sole sequential QA; current-round evidence tracked here. |
+| 2026-11-27 | R0-05 | [Safe across owner mediation](./records/2026-11-27-R0-05-next-implementation.md) | Tests-first permanent Safe-state handling; native recovery pending. |
+| 2026-11-27 | R1-02 | [Owned temporary cleanup](./records/2026-11-27-R1-02-next-implementation.md) | Token-bound cleanup reservation and evidence retention; native filesystem pending. |
+| 2026-11-27 | R0-05 / R1-02 | [Next sequential QA](./records/2026-11-27-parallel-next-qa.md) | Sole tests-first and integrated queue; see recorded results and limits. |
+| 2026-11-27 | R0-05 / R1-02 | [Next final sequential QA](./records/2026-11-27-parallel-next-final-qa.md) | Fresh sole-QA continuation after tests-first session handoff. |
+| 2026-11-27 | R0-05 / R1-02 | [Resumed parallel implementation](./records/2026-11-27-parallel-resumed.md) | Two verified correctness fixes, 20-turn sessions, final 270 workspace tests and 95.06% Core lines; full tasks remain WIP. |
+| 2026-11-27 | R0-05 | [Resumed recovery implementation](./records/2026-11-27-R0-05-resumed-implementation.md) | Fresh owner classification before retained Safe cleanup; tests-first correction and limits. |
+| 2026-11-27 | R1-02 | [Resumed publication implementation](./records/2026-11-27-R1-02-resumed-implementation.md) | BeforeMutation requires unchanged operation bindings; compiled RED/GREEN and final QA linked. |
+| 2026-11-27 | R0-05 / R1-02 | [Resumed sequential QA](./records/2026-11-27-parallel-resumed-qa.md) | Current-round tests-first and integrated evidence; no native acceptance inferred. |
+| 2026-11-27 | R0-05 / R1-02 | [Resumed final sequential QA](./records/2026-11-27-parallel-resumed-final-qa.md) | Focused GREEN, behavioral mutations with exact restoration and final integrated evidence. |
+| 2026-11-27 | R0-05 / R1-02 | [Parallel continuation](./records/2026-11-27-parallel-continuation.md) | Existing WIP handoffs, disjoint file ownership, 20-turn agent sessions and one sequential QA queue; evidence pending. |
+| 2026-11-26 | R0-05 / R1-02 | [Coordinated recovery/publication final QA](./records/2026-11-26-parallel-coordinated-publication-final-qa.md) | Corrected explicit Restore routing and exact-byte publication admission; final sequential evidence and limits. |
+| 2026-11-26 | R0-05 | [Explicit Restore retry reacquisition](./records/2026-11-26-R0-05-retry-finalization.md) | Reacquires authority for stopped retries without overriding HostLost/ExternalChange specialized routes. |
+| 2026-11-26 | R0-05 / R1-02 | [Recovery retry and publication bytes](./records/2026-11-26-parallel-coordinated-publication.md) | Parallel existing-WIP continuation, disjoint ownership and 20-turn session ceiling; current evidence in linked QA record. |
+| 2026-11-26 | R0-05 | [Recovery retry authority](./records/2026-11-26-R0-05-coordinated-continuation.md) | Bounded snapshot reacquisition before retry writes; pure experimental scope. |
+| 2026-11-26 | R1-02 | [Publication byte admission](./records/2026-11-26-R1-02-publication-binding-continuation.md) | Exact observed bytes bound to registered temporary before publication reservation. |
+| 2026-11-26 | R0-05 / R1-02 | [Retry and publication QA](./records/2026-11-26-parallel-coordinated-publication-qa.md) | Sole sequential tests-first verification queue; consult actual evidence and limitations. |
+| 2026-11-26 | R0-05 / R1-02 | [Coordinated budgets and temporary token binding](./records/2026-11-26-parallel-budget-binding.md) | Existing WIP handoffs, architect-approved integration scopes, disjoint ownership and 20-turn agent sessions. |
+| 2026-11-26 | R0-05 | [Recovery budget integration](./records/2026-11-26-R0-05-budget-integration.md) | Coordinated ready-state binding and interruption fencing around durable read budgeting; experimental only. |
+| 2026-11-26 | R1-02 | [Temporary token binding](./records/2026-11-26-R1-02-token-binding.md) | Bounded registry binds root, writer generation, temporary identity and expected bytes; no native proof. |
+| 2026-11-26 | R0-05 / R1-02 | [Budget and token binding QA](./records/2026-11-26-parallel-budget-binding-qa.md) | 254 workspace tests, 8 boundaries, 94.39% Core lines, clean corrected Clippy and two rejected behavioral mutations with exact-byte restoration. |
+| 2026-11-26 | R0-05 / R1-02 | [Recovery budget and temporary lifecycle continuation](./records/2026-11-26-parallel-recovery-temporary.md) | Read-budget commit-before-observation and one-shot synchronized-temp publication prerequisites; 20-turn sessions; native integration pending. |
+| 2026-11-26 | R0-05 | [Recovery-read budget prerequisite](./records/2026-11-26-R0-05-recovery-round.md) | Correlated durable read-budget reservation with one-use settled handoff; pure, unconnected seam. |
+| 2026-11-26 | R1-02 | [One-shot temporary lifecycle prerequisite](./records/2026-11-26-R1-02-persistence-round.md) | Complete-write/sync eligibility and nonreplayable publication lifecycle; no native adapter. |
+| 2026-11-26 | R0-05 / R1-02 | [Recovery budget and temporary lifecycle QA](./records/2026-11-26-parallel-recovery-tokens-qa.md) | Tests-first compile RED labeled accurately; 242 workspace tests, 8 boundaries, two rejected mutations, exact-byte restoration and 93.82% Core line coverage. |
+| 2026-11-26 | R0-05 / R1-02 | [Protocol and publication continuation](./records/2026-11-26-parallel-protocol-publication.md) | Two existing WIP tasks, disjoint ownership and 20-turn sessions; fresh durable recovery evidence and stopped publication attempts. |
+| 2026-11-26 | R0-05 | [Durable-authority recovery continuation](./records/2026-11-26-R0-05-protocol-continuation.md) | Definite suspension-write failure follows fresh durable authority only; pure experimental handoff. |
+| 2026-11-26 | R1-02 | [Publication gate continuation](./records/2026-11-26-R1-02-publication-continuation.md) | Uncertain or abandoned publication blocks later mutation; no native acceptance. |
+| 2026-11-26 | R0-05 / R1-02 | [Protocol/publication QA](./records/2026-11-26-parallel-protocol-publication-qa.md) | Single sequential validation queue; consult the record for actual results and limitations. |
+| 2026-11-26 | R0-05 / R1-02 | [Parallel follow-up](./records/2026-11-26-parallel-follow-up.md) | Disjoint duplicate-restore and publication-classifier slices; 20-turn sessions and one sequential QA owner; consult linked records for actual results. |
+| 2026-11-26 | R0-05 / R1-02 | [Follow-up QA](./records/2026-11-26-parallel-follow-up-qa.md) | Focused RED/GREEN, different-role review and final verification evidence. |
+| 2026-11-26 | R0-05 | [Duplicate restore coordination](./records/2026-11-26-R0-05-coordination-follow-up.md) | Experimental coordination-only regression fix; full recovery protocol and native acceptance remain pending. |
+| 2026-11-26 | R1-02 | [Publication outcome classifier](./records/2026-11-26-R1-02-publication-classifier.md) | Pure evidence classifier under the existing Windows specification; not a native FileSystem adapter. |
+| 2026-11-26 | R0-05 / R1-02 | [Bounded continuation QA](./records/2026-11-26-parallel-continuation-qa.md) | Sole sequential validation queue for the pure coordination prototype and Windows literal path keys; consult record for actual results and limits. |
+| 2026-11-26 | R0-05 | [Pure coordination prototype](./records/2026-11-26-R0-05-pure-prototype.md) | ADR-033 coordination subset only; no visibility operations, native adapter or production acceptance. |
+| 2026-11-26 | R1-02 | [Windows literal path-key slice](./records/2026-11-26-R1-02-native-adapter-slice.md) | Lookup-free, bounded UTF-16 keys; nine authored tests; full filesystem and application composition remain pending. |
 | 2026-11-26 | R1-02 | [Lossless schema-1 persistence service](./records/2026-11-26-R1-02-persistence-service.md) | Parallel small Codex tasks; 181 workspace tests, 8 mutations, two review rounds; fake filesystem only; partial REVIEW. |
-| 2026-11-26 | R0-05 | [Spec revision rounds](./records/2026-11-26-R0-05-spec-revision.md) | Four drafts; safety ACCEPT, Core REJECT with five open findings; ADR-032 applied; spec not accepted. |
+| 2026-11-26 | R0-05 | [Spec revision rounds](./records/2026-11-26-R0-05-spec-revision.md) | Five drafts; one safety and three Core findings open after round 5; ADR-032 applied; spec not accepted. |
 | 2026-11-26 | R0-05 | [Recovery spec review](./records/2026-11-26-R0-05-spec-review.md) | Five open safety findings and a proposed Core state table; ACCEPT WITH CHANGES. |
 | 2026-11-26 | R1-01 | [ConfigStore contract, save gate and fake](./records/2026-11-26-R1-01-config-store-contract.md) | Saves bound to their load baseline; architect review ACCEPT after three fixes; 126 workspace tests, six mutations; partial REVIEW. |
 | 2026-11-26 | Review | [Cross-review of the uncommitted continuation](./records/2026-11-26-claude-cross-review.md) | Gates pass (110 tests); open findings on icon fallback, worker shutdown, desktop root guard, gesture buttons and task state. |
@@ -51,6 +114,7 @@ Full text in [`DECISIONS.md`](./DECISIONS.md). Part II (2026-10-10) says what ch
 
 | ID | Date | Decision | Status |
 |---|---|---|---|
+| ADR-033 | 2026-11-26 | Prototype the R0-05 pure state machine before spec acceptance | Accepted owner decision; no native effect |
 | ADR-032 | 2026-11-26 | Restore after an unmonitored gap only when Drape's hide was verified | Accepted owner decision; evidence pending |
 | ADR-031 | 2026-11-26 | Lossless schema-1 persistence in Infrastructure with bounded `serde_json` | Implemented against the fake; native adapter pending |
 | ADR-030 | 2026-11-25 | Root-confined filesystem tokens and explicit config mutation uncertainty | Interface design; native implementation/acceptance pending |

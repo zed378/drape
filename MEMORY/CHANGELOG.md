@@ -8,10 +8,95 @@ Format loosely follows Keep a Changelog. Dates are absolute. There is no release
 
 ## Unreleased
 
+### 2026-12-09 - Timestamp precision, DIB normalization and replay coverage ([record](./records/2026-12-09-e00-codex-parallel-continuation.md))
+
+- **Fixed:** duplicate memberships whose `missingSince` differs below millisecond precision now load read-only instead of writable (R1-02).
+- **Added:** pure `icon_pixels` normalization from bottom-up shell DIBs to top-down straight-alpha Bgra8, not yet wired (R0-06).
+- **Added:** regression for replayed cleanup acknowledgements in the recovery prototype (R0-05).
+- **Verification:** format, warning-denied Clippy, 310 workspace tests and 8 boundary tests pass. Native evidence and independent review pending.
+
+### 2026-11-30 - Snapshot identity and native path admission ([record](./records/2026-11-30-d00-parallel-continuation.md))
+
+- **Fixed:** pure recovery rejects zero-owner snapshots before adopting authority, terminal Safe or supersession evidence.
+- **Fixed:** icon worker rejects empty, NUL-containing and oversized UTF-16 paths before queue admission, matching the native probe policy.
+- **Verification:** compiled RED/GREEN, independent source review, 39 recovery/14 icon-worker tests, two rejected mutations with exact restoration, locked Release/format/warning-denied Clippy, 319 workspace tests, 122 recovery-feature shell tests, 8 architecture boundaries and 95.65% Core line coverage. See [final QA](./records/2026-11-30-d05-final-qa.md).
+- **Pending:** native recovery/filesystem/provider/UI integration and supported Windows matrix; full task statuses remain WIP.
+
+### 2026-11-30 - Acquisition failure fencing and icon admission ([record](./records/2026-11-30-b00-parallel-continuation.md))
+
+- **Fixed:** retained acquisition-time succession now fences failed or indeterminate acquisition replies before retry in the pure recovery prototype.
+- **Fixed:** impossible native icon sizes, stride overflow and insufficient requested byte budgets are rejected before occupying the worker queue.
+- **Verification:** tests-first RED/GREEN, independent source review, 37 recovery and 12 icon-worker tests, 315 workspace tests, 120 recovery-feature shell tests, 8 architecture boundaries, locked Release/format/warning-free Clippy, 95.38% Core lines and two rejected mutations with exact source restoration. See [final QA](./records/2026-11-30-b04-final-qa.md).
+- **Pending:** full native recovery/filesystem/provider/UI integration and the supported Windows matrix; no production icon hiding or full-task completion is claimed.
+
+### 2026-11-30 - Ten-agent recovery, native reader and icon requests ([record](./records/2026-11-30-ten-agent-continuation.md))
+
+- **Fixed:** accepted Superseded state remains visible-only through recovery owner mediation and later record regression.
+- **Added:** experimental read-only Windows current-config reader with bounded reads, fallible byte buffers, explicit error distinctions and native negative fixtures.
+- **Added:** bounded non-blocking icon requests with owned result handles, cancellation and abandonment; terminal cancellation disconnects late pixel results.
+- **Verification:** compiled tests-first regressions and source review recorded; final focused suites, mutations and serial workspace gates are tracked in the final QA record.
+- **Pending:** native production confinement including DOS drive mapping, atomic writes/backups/quarantine, App/Guard and provider/UI integration, supported Windows matrix and full task acceptance.
+
+### 2026-11-27 - Permanent Safe and owned temporary cleanup ([record](./records/2026-11-27-parallel-next.md))
+
+- **Fixed:** accepted Safe remains terminal through live/uncertain-owner mediation and later phase regression in the pure recovery prototype.
+- **Added:** shell-local temporary cleanup reservations validate live ownership, share publication admission, retain uncertain evidence and preserve removed-object tombstones.
+- **Verified:** tests-first regressions, 44 recovery and 42 publication tests, 276 workspace tests, 8 architecture boundaries, locked Release/format/warning-free Clippy, 95.28% Core line coverage and two rejected behavioral mutations with exact source restoration.
+- **Pending:** native adapters, App/Guard integration and supported Windows matrix; R0-05/R1-02 remain WIP.
+
+### 2026-11-27 - Terminal cleanup owner mediation and unchanged publication proof ([record](./records/2026-11-27-parallel-resumed.md))
+
+- **Fixed:** the experimental recovery prototype processes a fresh live/uncertain owner before retrying retained Safe cleanup.
+- **Fixed:** the shell-local BeforeMutation classifier requires operation-specific unchanged source/destination evidence before releasing publication admission.
+- **Verified:** compiled tests-first RED/GREEN, 42 recovery tests, 38 publication tests, 270 workspace tests, 8 architecture boundaries, 95.06% Core line coverage, locked Release/format/warning-free Clippy and two rejected behavioral mutations with exact-byte restoration.
+- **Pending:** native recovery/filesystem adapters, App/Guard integration and supported Windows matrix; both full tasks remain WIP. No commit or merge is implied.
+
+### 2026-11-26 - Recovery retry and publication-byte admission ([record](./records/2026-11-26-parallel-coordinated-publication-final-qa.md))
+
+- **Fixed:** the experimental R0-05 prototype now reacquires authority only for an explicit stopped Restore retry; HostLost and ExternalChange keep their specialized routes.
+- **Added:** the R1-02 temporary registry compares observed bytes with retained expected bytes before it reserves publication.
+- **Verified:** 261 workspace tests, 8 architecture boundaries, 92.67% Core line coverage, locked Release/format/warning-free Clippy, and two rejected behavior mutations with exact source restoration.
+- **Pending:** these pure/shell-local slices do not implement native recovery or filesystem adapters, App/Guard integration, or the Windows 10/11 matrix; both tasks remain WIP.
+
+### 2026-11-26 - Coordinated recovery budgets and temporary token binding ([record](./records/2026-11-26-parallel-budget-binding.md))
+
+- **Added:** experimental R0-05 sequencing integration derives budget transaction/authority from a settled coordination handoff and fences outstanding work on relevant losses.
+- **Added:** bounded R1-02 temporary registry validates instance/root/object/writer-generation provenance and expected bytes around the one-shot lifecycle; unresolved namespace state survives writer changes.
+- **Verified:** 34 recovery tests, 30 publication tests, 254 workspace tests, 8 boundary tests, 94.39% Core line coverage, locked Release/format and warning-free nonincremental Clippy. Two behavioral mutations failed their named regressions, with exact-byte restoration. See [QA evidence](./records/2026-11-26-parallel-budget-binding-qa.md) for the corrected PATH/cache checks.
+- **Pending:** full recovery/native filesystem adapters, App/Guard integration and Windows 10/11 VM acceptance; both full tasks remain WIP. Implementation sessions stayed within 20 turns; sole QA used a fresh bounded session to finish its existing sequential queue.
+
+### 2026-11-26 - Recovery read budgeting and temporary lifecycle prerequisites ([record](./records/2026-11-26-parallel-recovery-temporary.md))
+
+- **Added:** an isolated R0-05 recovery-read gate that reserves durable episode/lifetime counters before a read handoff, checks caller-supplied bounds and monotonic elapsed time, and stops on uncertain commits. It is not connected to recovery production flow.
+- **Added:** an R1-02 one-shot temporary lifecycle that requires a complete write and acknowledged sync before publication admission, consumes publication eligibility and preserves a stopped state on abandonment or uncertainty.
+- **Verified:** focused recovery (28) and publication (24) tests, 242 workspace tests, 8 architecture boundary tests, 93.82% Core line coverage, locked Release/format/Clippy and two rejected load-bearing mutations with exact-byte restoration. See the [QA record](./records/2026-11-26-parallel-recovery-tokens-qa.md).
+- **Pending:** full recovery protocol/native filesystem implementation, App/Guard integration, process-death handling, durability evidence and Windows 10/11 acceptance. Both tasks remain WIP.
+
+### 2026-11-26 - Durable recovery handoff and publication admission ([record](./records/2026-11-26-parallel-protocol-publication.md))
+
+- **Fixed:** the experimental recovery kernel retains the downstream recovery handoff after a definitely failed suspension write only when fresh valid durable recovery evidence exists; absent/rejected/fenced evidence cannot be reused.
+- **Added:** a shell-local publication gate and consuming borrowed attempt; indeterminate or abandoned attempts block later admission. This implements policy only, without native mutation or a reconciliation shortcut.
+- **Verified:** tests-first RED, 22 recovery tests, 18 publication tests, 230 workspace tests, 8 architecture boundary tests, Core line coverage 90.34%, locked Release/format/Clippy, and two rejected load-bearing mutations with byte-exact restoration. See the [QA record](./records/2026-11-26-parallel-protocol-publication-qa.md).
+- **Pending:** complete recovery/native filesystem adapters, production composition and Windows 10/11 acceptance remain open.
+
+### 2026-11-26 - Duplicate recovery and publication evidence follow-up ([record](./records/2026-11-26-parallel-follow-up.md))
+
+- **Fixed:** duplicate Restore preserves the experimental recovery kernel's pending suspension write and settled handoff; loss events keep their distinct interruption routes.
+- **Added:** pure shell publication/quarantine outcome classification under the existing Windows adapter specification; unknown outcomes and contradictory evidence fail closed. No native filesystem call or visibility operation is added.
+- **Verified:** 16 focused recovery tests, 14 classifier tests, 220 workspace tests, 8 boundary tests, locked Release/format/Clippy and two rejected load-bearing mutations with exact-byte restoration; Core line coverage 92.28%. Exact commands, named tests and limits are in the [QA record](./records/2026-11-26-parallel-follow-up-qa.md).
+- **Pending:** the complete recovery machine, native filesystem adapter, App/Guard integration and Windows 10/11 matrix. These bounded slices do not complete either full task.
+
+### 2026-11-26 - Bounded parallel recovery and persistence continuation ([QA record](./records/2026-11-26-parallel-continuation-qa.md))
+
+- **Added:** experimental pure recovery coordination under ADR-033, scoped to acquisition, mediation, fencing and cleanup; no visibility commands or App/Guard wiring.
+- **Added:** Windows literal UTF-16 path-key provider for the existing `PathKeys` contract, without filesystem lookup or case/Unicode normalization.
+- **Verified:** locked Release build, format, denied-warning Clippy, workspace tests, 8 boundary tests and two load-bearing mutations; Core line coverage 91.65%. The linked QA record names tests and environment limits.
+- **Pending:** full recovery protocol review, native filesystem implementation and Windows matrix. Neither task is DONE.
+
 ### 2026-11-26 - R0-05 recovery specification revision ([record](./records/2026-11-26-R0-05-spec-revision.md))
 
 - **Changed:** closed state machine, record validation matrix and restart rules for icon recovery; uninstall wording aligned with [ADR-032](./DECISIONS.md).
-- **Open:** five Core review findings, owner questions Q-24 to Q-26 and all native evidence. The spec is not accepted.
+- **Open:** after a fifth round, one safety and three Core review findings, owner questions Q-24 to Q-26 and all native evidence. The spec is not accepted.
 
 ### 2026-11-26 - R1-02 persistence service ([record](./records/2026-11-26-R1-02-persistence-service.md))
 

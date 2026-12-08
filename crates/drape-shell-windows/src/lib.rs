@@ -5,7 +5,13 @@ pub fn capabilities() -> drape_core::PlatformCapabilities {
     drape_core::PlatformCapabilities::default()
 }
 
+pub mod icon_pixels;
 pub mod icons;
+
+pub mod config_publication;
+
+#[cfg(windows)]
+pub mod config_filesystem;
 
 pub mod hook_state;
 
@@ -19,6 +25,9 @@ pub mod enumeration;
 
 #[cfg(windows)]
 pub mod icon_worker;
+
+#[cfg(windows)]
+pub mod path_keys;
 
 /// Minimal renderer-independent entry point reserved for R0-05.
 #[cfg(feature = "recovery")]

@@ -139,8 +139,8 @@ struct Reader<'a> {
     keys: &'a dyn PathKeys,
     unsupported: bool,
     identities: HashMap<Guid, PathKey>,
-    id_times: HashMap<(Guid, i64), String>,
-    path_times: HashMap<(PathKey, i64), String>,
+    id_times: HashMap<(Guid, &'static str, i64), String>,
+    path_times: HashMap<(PathKey, &'static str, i64), String>,
 }
 
 impl Reader<'_> {
@@ -529,16 +529,25 @@ impl Reader<'_> {
         {
             return Err(Invalid::Corrupt);
         }
-        let previous_id = self
-            .id_times
-            .insert((id, added.millis.0), added.sub_millis.clone());
-        let previous_path = self
-            .path_times
-            .insert((key.clone(), added.millis.0), added.sub_millis.clone());
-        self.unsupported |= previous_id
-            .iter()
-            .chain(previous_path.iter())
-            .any(|previous| previous != &added.sub_millis);
+        for (field, instant) in [
+            ("addedAt", Some(&added)),
+            ("missingSince", missing.as_ref()),
+        ] {
+            let Some(instant) = instant else {
+                continue;
+            };
+            let previous_id = self
+                .id_times
+                .insert((id, field, instant.millis.0), instant.sub_millis.clone());
+            let previous_path = self.path_times.insert(
+                (key.clone(), field, instant.millis.0),
+                instant.sub_millis.clone(),
+            );
+            self.unsupported |= previous_id
+                .iter()
+                .chain(previous_path.iter())
+                .any(|previous| previous != &instant.sub_millis);
+        }
         let mut item = DrapeItem::new(id, kind, path, key, added.millis)?;
         if let Some(missing) = missing {
             item.mark_missing(missing.millis);

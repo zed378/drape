@@ -177,7 +177,7 @@ Generated from locked Cargo metadata filtered to x86_64-pc-windows-msvc. Include
 | pico-args | 0.5.0 | MIT | unspecified |
 | pin-project | 1.2.0 | Apache-2.0 OR MIT | 1.71 |
 | pin-project-internal | 1.2.0 | Apache-2.0 OR MIT | 1.71 |
-| pin-project-lite | 0.2.18 | Apache-2.0 OR MIT | 1.37 |
+| pin-project-lite | 0.2.19 | Apache-2.0 OR MIT | 1.37 |
 | pin-utils | 0.1.1 | MIT OR Apache-2.0 | unspecified |
 | pin-weak | 1.1.0 | MIT | unspecified |
 | pkg-config | 0.3.34 | MIT OR Apache-2.0 | 1.63 |
@@ -218,7 +218,7 @@ Generated from locked Cargo metadata filtered to x86_64-pc-windows-msvc. Include
 | serde | 1.0.229 | MIT OR Apache-2.0 | 1.56 |
 | serde_core | 1.0.229 | MIT OR Apache-2.0 | 1.56 |
 | serde_derive | 1.0.229 | MIT OR Apache-2.0 | 1.71 |
-| serde_json | 1.0.154 | MIT OR Apache-2.0 | 1.71 |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 | 1.71 |
 | serde_spanned | 0.6.9 | MIT OR Apache-2.0 | 1.66 |
 | shlex | 1.3.0 | MIT OR Apache-2.0 | 1.46.0 |
 | shlex | 2.0.1 | MIT OR Apache-2.0 | 1.46.0 |

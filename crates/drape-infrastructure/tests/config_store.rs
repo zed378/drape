@@ -17,6 +17,8 @@ use std::rc::Rc;
 
 const LEGACY: &str = include_str!("fixtures/legacy-v1.json");
 const EXTENDED: &str = include_str!("fixtures/extended-v1.json");
+const OFFSET_TIMESTAMPS: &str = include_str!("fixtures/offset-timestamps-v1.json");
+const MISSING_SINCE_CONFLICT: &str = include_str!("fixtures/missing-since-conflict-v1.json");
 const LOAD: OperationId = OperationId(1);
 
 struct Counter(u32);
@@ -138,6 +140,87 @@ fn legacy_writer_shape_loads_without_loss_or_repair() {
     );
     assert_eq!(drape.items()[1].kind(), ItemKind::Shortcut);
     assert!(drape.items()[1].missing_since().is_some());
+}
+
+#[test]
+fn offset_timestamps_keep_exact_strings_on_unchanged_and_changed_saves() {
+    let (files, mut store) = seeded(OFFSET_TIMESTAMPS);
+    let config = loaded(&mut store);
+    for (item, added, missing) in [
+        (&config.drapes()[0].items()[0], 123, 987),
+        (&config.drapes()[0].items()[1], -1, 86_400_000),
+    ] {
+        assert_eq!(item.added_at(), TimestampMillis(added));
+        assert_eq!(item.missing_since(), Some(TimestampMillis(missing)));
+    }
+    let mut expected: Value = serde_json::from_str(OFFSET_TIMESTAMPS).unwrap();
+    assert_committed(save(&mut store, &config));
+    assert_eq!(current(&files), expected);
+    assert_eq!(
+        files.peek_backup(id(2)).unwrap(),
+        OFFSET_TIMESTAMPS.as_bytes()
+    );
+    let changed = renamed(&config, "Changed");
+    assert_committed(save(&mut store, &changed));
+    expected["drapes"][0]["title"] = json!("Changed");
+    assert_eq!(current(&files), expected);
+    assert_eq!(reloaded(&files), changed);
+}
+
+#[test]
+fn moved_items_keep_offset_timestamp_precision_for_both_fields() {
+    let (files, mut store) = seeded(OFFSET_TIMESTAMPS);
+    let config = loaded(&mut store);
+    let item = config.drapes()[0].items()[0].clone();
+    let source = config.drapes()[0].remove_item(item.id());
+    let target = config.drapes()[1].add_item(item).unwrap();
+    let changed = config
+        .replace_drape(source)
+        .unwrap()
+        .replace_drape(target)
+        .unwrap();
+    assert_committed(save(&mut store, &changed));
+    let value = current(&files);
+    assert_eq!(
+        value["drapes"][1]["items"][0]["addedAt"],
+        json!("1970-01-01T05:30:00.1234567+05:30")
+    );
+    assert_eq!(
+        value["drapes"][1]["items"][0]["missingSince"],
+        json!("1969-12-31T20:30:00.9876543-03:30")
+    );
+    assert_eq!(reloaded(&files), changed);
+}
+
+#[test]
+fn duplicate_missing_since_submillisecond_conflicts_are_read_only() {
+    for text in [
+        MISSING_SINCE_CONFLICT.to_owned(),
+        MISSING_SINCE_CONFLICT.replacen(
+            "\"id\": \"6f1c2b8e-0000-4000-8000-000000000100\"",
+            "\"id\": \"6f1c2b8e-0000-4000-8000-000000000101\"",
+            1,
+        ),
+    ] {
+        assert_read_only(&text, ReadOnlyReason::UnsupportedContent, true);
+    }
+}
+
+#[test]
+fn duplicate_missing_since_equivalent_offsets_and_trailing_zeros_stay_writable() {
+    let text = MISSING_SINCE_CONFLICT.replace(".1234568-03:30", ".123456700-03:30");
+    let (files, mut store) = seeded(&text);
+    let config = loaded(&mut store);
+    assert_eq!(
+        config
+            .drapes()
+            .iter()
+            .map(|drape| drape.items().len())
+            .sum::<usize>(),
+        1
+    );
+    assert_committed(save(&mut store, &config));
+    assert_eq!(reloaded(&files), config);
 }
 
 #[test]
