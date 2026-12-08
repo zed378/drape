@@ -90,9 +90,13 @@ impl HookCallback {
         Forward: FnOnce() -> isize,
     {
         if code >= 0 {
-            let admission = catch_unwind(AssertUnwindSafe(|| self.admit(read_message())));
-            if admission.is_err() {
-                self.faulted.store(true, Ordering::Release);
+            if self.accepting.load(Ordering::Acquire) {
+                let admission = catch_unwind(AssertUnwindSafe(|| self.admit(read_message())));
+                if admission.is_err() {
+                    self.faulted.store(true, Ordering::Release);
+                    self.queue.mark_discontinuity();
+                }
+            } else {
                 self.queue.mark_discontinuity();
             }
         }
@@ -241,6 +245,32 @@ mod tests {
                 ..
             })
         ));
+    }
+
+    #[test]
+    fn disabled_callback_forwards_without_reading_or_admitting() {
+        let callback = callback();
+        callback.disable();
+        let read = std::cell::Cell::new(false);
+        let forwarded = std::cell::Cell::new(false);
+
+        assert_eq!(
+            callback.handle_with(
+                0,
+                || {
+                    read.set(true);
+                    Some(msg(WM_LBUTTONDOWN))
+                },
+                || {
+                    forwarded.set(true);
+                    31
+                },
+            ),
+            31
+        );
+        assert!(!read.get());
+        assert!(forwarded.get());
+        assert_eq!(callback.queue().poll(), QueuePoll::Reset);
     }
 
     #[test]
