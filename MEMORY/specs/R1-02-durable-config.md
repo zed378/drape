@@ -131,6 +131,151 @@ The string limit exceeds a 32,767 unit Windows path written entirely as six byte
 - Cancellation is checked before quarantine and before commit.
 - Pruning runs only after a commit with confirmed durability. It reads the bounded listing, newest first, and counts valid backups only. While fewer than ten valid backups exist nothing is removed. Otherwise it deletes valid backups after the tenth and corrupt ones older than the tenth. A newer-schema or unsupported backup is never removed. Any listing or read failure stops pruning before the first removal and is reported as cleanup.
 
+## Native Windows adapter decisions, 2026-11-26
+
+### Scope and layout
+
+This is a preimplementation decision for `drape-shell-windows`. No native acceptance result is claimed.
+The injected root must be the Drape-owned config directory or an isolated test directory. The adapter never opens paths contained in JSON or touches user Desktop files.
+All managed files are immediate children of the root, on one volume. No recursive discovery occurs.
+
+| Purpose | Name |
+|---|---|
+| Current config | `config.json` |
+| Writer coordination | `config.writer.lock` |
+| Temporary output | `config-temp-{guid}.tmp` |
+| New backup | `config-backup-{guid}.json` |
+| Quarantine | `config-quarantine-{guid}.json` |
+| Recognized legacy backup | `config-YYYYMMDD-HHmmss.json` |
+
+GUID names use canonical lowercase hexadecimal with hyphens. Legacy names require the exact pattern and valid calendar fields; they are discovered without renaming.
+Only recognized regular files are eligible. A matching name alone never authorizes deletion.
+
+### Tokens and revisions
+
+Tokens hold private registry references, not caller-supplied paths or exposed native handles.
+Every registry entry binds an adapter-instance nonce, root volume/directory identity, token kind and generation.
+Foreign adapters, different roots, expired generations and wrong operation kinds return `InvalidToken` before mutation.
+
+| Token | Additional private state |
+|---|---|
+| `File` | Managed basename and role. Backup/quarantine tokens bind the observed object identity. The current token is a logical locator and remains usable when absent. |
+| `Revision` | File role, observed volume/file identity, length, change/write metadata and exact observed bytes. It also records whether it is eligible for replacement. |
+| `Writer` | Active acquisition generation, worker identity and owned coordination handle. |
+| `Temporary` | Writer generation, GUID, basename, created object identity, handle, expected bytes and state. |
+
+File identity and metadata come from handle queries. File identifiers alone do not prove unchanged content or permanent identity, so revision comparison includes exact bounded bytes. ([learn.microsoft.com](https://learn.microsoft.com/en-us/windows/desktop/api/winbase/nf-winbase-getfileinformationbyhandleex))
+A revision mismatch returns `Conflict`; a stale backup/quarantine file token returns `InvalidToken`. An inaccessible comparison returns its access/unavailable error.
+A successful commit invalidates temporary eligibility and previously issued replacement revisions for current config.
+If publication succeeds but a fresh observation fails, the receipt carries a nonreplaceable revision describing the publication evidence. Another save requires a fresh successful read.
+This revision detects observed change, not every historical change or an arbitrary external writer's atomic interference.
+
+### Confinement and exclusion
+
+The adapter accepts only internally generated basenames. It rejects separators, alternate data stream syntax, relative components, device names and arbitrary path input.
+Initialization validates every root-path component from the volume boundary. Components are opened without following their final reparse point and checked by handle.
+`FILE_FLAG_OPEN_REPARSE_POINT` is not treated as protection against intermediate traversal. Root/ancestor handles must prevent replacement or conversion during path-based operations; the exact access/sharing combination requires native verification. Failure to establish this protection returns `Unsupported` before mutation. ([learn.microsoft.com](https://learn.microsoft.com/en-us/windows/desktop/api/fileapi/nf-fileapi-createfilew))
+Every managed object is checked for reparse attributes, regular-file type, expected volume and identity. Multiple hard links are rejected to avoid modifying an object shared outside the root.
+UNC, remote, redirected and otherwise unverified filesystem configurations return `Unsupported`. Initial acceptance targets local NTFS only.
+
+Writer acquisition opens or creates `config.writer.lock` with `CreateFileW`, `OPEN_ALWAYS`, read/write access, sharing mode zero and noninheritable ownership.
+A sharing violation returns `Conflict` immediately. Other failures retain their distinct classification. The lock file is never deleted, truncated or replaced. Exclusive sharing supplies cooperating-process exclusion while the handle remains open. ([learn.microsoft.com](https://learn.microsoft.com/en-us/windows/desktop/FileIO/creating-and-opening-files))
+Root identity, rather than textual spelling, anchors coordination. A second writer within the adapter is also refused.
+This protocol does not exclude an external program that ignores it. Revision validation and path-based replacement have a residual race; stronger compare-and-swap guarantees return `Unsupported`.
+
+### Bounded observations and temporary output
+
+Reads use `CreateFileW(OPEN_EXISTING)` with sharing that excludes content writes and deletion for the observation, then synchronous `ReadFile`.
+They check size before allocation, read in bounded chunks and probe EOF with one additional scratch byte. They never retain more than `byte_limit` bytes.
+Identity and metadata are checked before and after reading. Cancellation, oversize, missing, access denial and conflicting access remain distinct; no partial document is returned.
+Sharing compatibility and the final-component reparse behavior follow `CreateFileW`; unsupported observation conditions fail closed. ([learn.microsoft.com](https://learn.microsoft.com/en-us/windows/desktop/api/fileapi/nf-fileapi-createfilew))
+
+Backup enumeration uses fixed-size directory buffers. At most 8,192 entries, including unrelated names, are examined; exceeding that scan budget returns `TooLarge`.
+Before retaining each recognized backup, enforce the caller's `entry_limit`. Exceeding it returns `TooLarge`, never a truncated successful list.
+Ordering is observed `LastWriteTime` descending, then exact basename in ascending ordinal UTF-16 order. Legacy filename timestamps are not interpreted as UTC.
+Enumeration records identities and ordering metadata; later reads revalidate them. Enumeration is not an external-writer snapshot.
+
+Temporary creation uses `CreateFileW(CREATE_NEW)`, read/write access, sharing zero and noninheritable ownership. A collision returns `AlreadyExists`, never reuse. ([learn.microsoft.com](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew))
+States are `Empty`, `Written`, `Synced`, `Consumed`, `Poisoned` and `Indeterminate`.
+One complete write is allowed. `WriteFile` loops over short writes; zero progress, cancellation or failure poisons the temporary. Repeated writes are rejected.
+`sync_temporary` flushes any application buffering and calls `FlushFileBuffers`. Only success after a complete write enters `Synced`.
+Commit eligibility is consumed when native publication starts. Failed publication requires explicit disposition and a new temporary, never replay.
+
+### Publication and quarantine
+
+`CreateNew` uses `MoveFileExW(temp, config, MOVEFILE_WRITE_THROUGH)`, without replace, copy or delayed-reboot flags. An unexpected destination must not be overwritten. ([learn.microsoft.com](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw))
+`Replace` first compares current config with the expected revision under a stable read handle.
+It creates `config-backup-{backup_id}.json` using `CREATE_NEW`, copies the exact validated bytes through handles, flushes it and verifies its complete bytes.
+A backup collision aborts before publication. Copy or sync failure preserves current config and existing backups; a newly created partial backup remains identifiable evidence.
+This exclusive copy avoids asking `ReplaceFileW` to manage an already existing backup name.
+After closing handles incompatible with replacement, revalidate current and temporary identities and bytes immediately before publication.
+Call exactly `ReplaceFileW(config, temp, NULL, 0, NULL, NULL)`. Do not request merge-error suppression or unsupported `REPLACEFILE_WRITE_THROUGH`. ([learn.microsoft.com](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-replacefilew))
+The separately created backup preserves the validated previous bytes even when replacement removes the old destination without publishing the temporary.
+
+Quarantine validates the expected current revision, then renames its opened object with `SetFileInformationByHandle(FileRenameInfo)`, `ReplaceIfExists = FALSE`, and the root-confined quarantine destination.
+A destination collision cannot authorize overwrite. Source-handle access, sharing and rename behavior require native contract tests before enablement. ([learn.microsoft.com](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_rename_info))
+
+### Outcome classification
+
+For verification, `P` means the previous revision, `N` the synced new bytes, and `B` the exclusive verified backup.
+Verification checks confined namespace bindings, object identities and exact bounded bytes. Absence requires a definitive missing result, not access denial.
+Existing backup/quarantine entries must remain unchanged. An error number alone is not sufficient verification.
+For quarantine, the table's `Committed` means `Moved`; `NotCommitted` means `NotMoved`.
+
+| Failure or observation | Outcome | Required evidence |
+|---|---|---|
+| Token/state/bound/cancellation/unsupported failure before mutation | `NotCommitted` | No publication call occurred; current and existing backups unchanged. |
+| Backup collision, copy, verification, flush or prepublication close failure | `NotCommitted` | Current remains `P`; existing backups unchanged. New partial backup may remain. Otherwise `Indeterminate`. |
+| Prepublication revision conflict | `NotCommitted` | No publication attempted and no adapter change to current/existing backups. |
+| Native publication returns success | `Committed` | Successful native return establishes publication. Receipt observation or later sync failure cannot undo it. |
+| First-create failure, including collision | `NotCommitted` | Namespace establishes no publication and unchanged preexisting destination/backups. Otherwise `Indeterminate`. |
+| Replace error 1175 | `NotCommitted` only after verification | Documented original names plus verified current `P` and unchanged existing backups. Otherwise `Indeterminate`. |
+| Replace error 1176 with selected NULL backup argument | `Indeterminate` | Documented old destination loss is incompatible with `NotCommitted`; temporary retains its name. Preserve `B`. |
+| Replace error 1176 with non-NULL backup argument | `NotCommitted` only after verification | Not selected. Documented original names still require `P` and existing-backup verification. |
+| Replace error 1177 | `Indeterminate` | Old file has another name; temporary retains its name but may inherit streams/attributes. Do not infer unchanged state. |
+| Any other replace/move failure | `Committed`, `NotCommitted` or `Indeterminate` | Prove publication with `N` and, for replacement, `B`; or prove unchanged namespace. Neither proof defaults to `Indeterminate`. |
+| Quarantine collision or failure before rename | `NotCommitted` | Source remains the expected revision and existing quarantine entries are unchanged. Otherwise `Indeterminate`. |
+| Quarantine rename succeeds | `Committed` | Native success establishes the move; bind the receipt to the moved source object. |
+| Quarantine rename fails or completion is unknown | `Committed` or `NotCommitted` only after verification | Expected source at quarantine and absent at current proves moved; unchanged source and quarantine prove not moved. Otherwise `Indeterminate`. |
+| Verification access failure, unexpected identity, missing evidence, contradictory observations or interrupted call | `Indeterminate` | Unless native success already establishes publication, do not guess. |
+| Postcommit flush, cleanup, pruning or release failure | `Committed` remains | Report separately; never turn acknowledged publication into `NotCommitted`. |
+
+The 1175, 1176 and 1177 distinctions above follow the documented `ReplaceFileW` cases. In particular, the NULL-backup 1176 case is not an unchanged-destination result. ([learn.microsoft.com](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-replacefilew))
+An indeterminate operation stops saves and recovery mutation. Retain all evidence, poison affected tokens and require reconciliation; never retry, prune or automatically clean it.
+
+### Durability, cleanup and worker lifetime
+
+Flush the backup before replacement, and attempt `FlushFileBuffers` on the published file after either commit mode.
+Successful data flush and namespace publication do not establish a verified directory-metadata or power-loss guarantee. `MOVEFILE_WRITE_THROUGH` is not promoted into such a guarantee. ([learn.microsoft.com](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw))
+Coordinator amendment, reviewed before code: `Confirmed` means exactly that the operating system acknowledged `FlushFileBuffers` on the published file after publication. It is not a power-loss guarantee. If that flush or the reopen fails, the receipt carries `Unconfirmed` with the actual error. Without this, no save would ever prune, managed backups would grow past the 1,024 listing bound and backup recovery would then fail.
+Power-loss durability acceptance remains open. Successful process-level tests cannot close it.
+
+Cleanup validates writer generation and the temporary object's identity, then deletes through that object's handle using `SetFileInformationByHandle(FileDispositionInfo)`.
+Backup removal similarly requires a recognized backup, matching revision and a handle excluding conflicting mutation. No path-only deletion is permitted. ([learn.microsoft.com](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-setfileinformationbyhandle))
+A definitively absent owned temporary returns `AlreadyAbsent`; a foreign replacement returns `InvalidToken` and is retained.
+Do not sweep old temporary, partial backup or quarantine files at startup. Reconciliation requires separate evidence and authorization.
+Release closes owned resources and the coordination handle last. Cleanup/release failures remain visible separately from commit; RAII is best effort.
+All calls run synchronously on one persistence worker. Tokens require no blanket `Send + Sync`.
+Shutdown stops admission, observes cancellation before mutation, waits for started native calls and resolves outcomes before safe cleanup/release. Desktop restoration runs independently.
+
+### Planned temporary-directory tests and limits
+
+- `tokens_reject_foreign_stale_wrong_kind_and_released_writer` covers provenance, generations and replay.
+- `bounded_read_detects_growth_oversize_conflict_and_cancellation` covers stable observations and exact limits.
+- `backup_listing_bounds_all_scanned_entries_and_orders_ties` covers legacy recognition, unchanged names, scan limits and ordering.
+- `confinement_rejects_reparse_ancestors_leaf_links_and_hard_links` covers root substitution and escape attempts.
+- `writer_exclusion_spans_processes_and_root_aliases` uses helper processes and verifies release after exit.
+- `temporary_collision_short_write_sync_failure_and_replay` exercises every temporary state.
+- `create_new_never_overwrites_unexpected_config` and `replace_preserves_exact_previous_bytes_in_exclusive_backup` exercise real calls.
+- `commit_failure_matrix_preserves_evidence` injects every table branch, including 1175, both 1176 forms and 1177.
+- `quarantine_collision_failure_and_uncertainty_stop_recovery` verifies source/quarantine identities and recovery refusal.
+- `cleanup_never_deletes_foreign_replacement` and `postcommit_errors_do_not_reverse_publication` verify cleanup and receipt handling.
+
+Tests are planned, not run. Injected errors prove classification logic, not that Windows produces a particular intermediate state.
+Native results must name Windows build, filesystem and storage setup; validate Windows 10 22H2 and supported Windows 11 builds separately.
+Temporary-directory tests cannot establish power-loss survival, controller honesty, every filter-driver interaction, hostile privileged interference or behavior on unsupported filesystems.
+No test opens, moves, renames or deletes user Desktop files, restarts Explorer or exercises icon visibility.
+
 ## Desktop Safety
 
 - Icon hiding: none. This task never calls desktop-host or icon-visibility APIs.

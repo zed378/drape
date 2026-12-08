@@ -58,8 +58,8 @@ Acceptance: strategies A/B/C tested with actual Slint windows and the public API
 
 | Field | Value |
 |---|---|
-| Status | WIP, orchestrator, 2026-11-26; spec revised under ADR-032, one safety and three Core findings open after round 5 ([record](../MEMORY/records/2026-11-26-R0-05-spec-revision.md)); native decision evidence remains required |
-| Priority / role | P0 / shell-engineer-windows |
+| Status | WIP, `recovery_d1` (core-engineer; current bounded continuation), 2026-11-30; zero-owner snapshot validation source-reviewed and d04/d05 QA passed (319 workspace tests, 95.65% Core lines); full draft-6/code acceptance and native evidence remain required |
+| Priority / role | P0 / shell-engineer-windows (native task owner); core-engineer implements the bounded pure Core prototype under ADR-033 |
 | Depends on | R0-02 |
 | Spec refs | PLATFORM/00 section 3; ARCHITECTURE/00,03; SECURITY/00 |
 | Spec required | Yes |
@@ -72,7 +72,7 @@ Required protocol cases: serialize App/Guard/CLI ownership per user/session with
 
 | Field | Value |
 |---|---|
-| Status | REVIEW (partial) — shell-enumeration, 2026-11-26; bounded STA icon worker returns raw DIB with request identity; 23 related shell tests, 50 shell tests, 110 workspace tests, locked build/format/Clippy and 7 boundary tests pass; pixel semantics/provider/UI and VM matrix pending |
+| Status | WIP (bounded continuation) — shell-engineer-windows (`icons_d2`, current bounded continuation), 2026-11-30; native path queue admission source-reviewed and d04/d05 QA passed (14 icon-worker tests, 319 workspace tests); pixel semantics/provider/UI and VM matrix pending |
 | Priority / role | P1 / shell-engineer-windows |
 | Depends on | R0-02 |
 | Spec refs | PLATFORM/00 section 4; ARCHITECTURE/02; TESTING/00 |
@@ -139,7 +139,7 @@ Each card requires a parity matrix of relevant legacy behaviours and new named R
 | ID / title | Status / role | Depends on | Spec refs | Acceptance / abuse case |
 |---|---|---|---|---|
 | R1-01 Domain models and platform-free ports | REVIEW (partial) / core-engineer, 2026-11-26; ConfigStore contract and fake passed architect review, 126 workspace tests ([record](../MEMORY/records/2026-11-26-R1-01-config-store-contract.md)); native port contracts pending spikes | R0-02 | ARCHITECTURE/00,02,03; ENGINEERING/00 | Owned domain structs/enums, validation, capabilities, deterministic fakes and immutable Snapshot values; no platform/UI handles or I/O; tests for invalid IDs, dimensions, duplicate membership and snapshot validity. Rule condition/action semantics remain P4-02 scope and must not be invented here. |
-| R1-02 Durable config and legacy schema compatibility | REVIEW (partial) / core-engineer, 2026-11-26; service verified against the filesystem fake ([record](../MEMORY/records/2026-11-26-R1-02-persistence-service.md), [ADR-031](../MEMORY/DECISIONS.md)); native adapter, path keys and legacy-file run pending | R1-01 | ARCHITECTURE/02; TESTING/00; [spec](../MEMORY/specs/R1-02-durable-config.md) | Atomic writes and failure injection, versioned hand-written fixtures, unknown fields/legacy values preserved, quarantine/backups/newer-version read-only. Do not generate fixtures with the migrator itself. |
+| R1-02 Durable config and legacy schema compatibility | WIP / shell-engineer-windows (a03_filesystem; handoff from publication_continue), 2026-11-30; fail-closed filesystem continuation under review; native publication and App wiring pending; [literal PathKeys slice](../MEMORY/records/2026-11-26-R1-02-native-adapter-slice.md) and service/fake remain reviewed subsets | R1-01 | ARCHITECTURE/02; TESTING/00; [spec](../MEMORY/specs/R1-02-durable-config.md) | Atomic writes and failure injection, versioned hand-written fixtures, unknown fields/legacy values preserved, quarantine/backups/newer-version read-only. Do not generate fixtures with the migrator itself. |
 | R1-03 Layout, snap and monitor recovery | REVIEW (pure subset) / core-engineer (layout), 2026-11-25; 14 new tests, 86.75% Core coverage and mutation pass; integration pending | R1-01 | PLAN/02; ARCHITECTURE/02; TESTING/00 | Stored-position math, DPI cycles without drift, monitor removal/return with ambiguous-ID/reconnect fallback, deterministic negative tests and >=80% Core coverage. Do not hide drift with rounding in tests. |
 | R1-04 Slint panel, item grid, keyboard and native drops | TODO / ui-engineer, shell adapter handoff | R0-06, R0-10, R1-01, R1-03 | UI-UX/00; PLATFORM/00; PLAN/02 | Create/move/resize/rename/delete, one window per Drape, bounded asynchronous icons, item open/remove/reorder/drop, UIA/keyboard including tray/settings/Drape entry without optional hotkey, correct explicit focus and DPI through 300%/four monitors; no filesystem mutation for membership. A rendering screenshot alone is not acceptance. |
 | R1-05 Config and application-service integration | TODO / ui-engineer, core service handoff | R0-09, R1-02, R1-04 | ARCHITECTURE/00,02; PLAN/01,02 | 500 ms save debounce, flush on normal shutdown without blocking recovery, load/reconcile, commands/tray, single instance, safe default/degraded behaviour; named integration tests. A fake host does not prove desktop attachment. |

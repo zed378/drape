@@ -765,3 +765,17 @@ Alternatives considered: restoring on intent alone never strands the desktop but
 This applies to every recovery entry, including standalone restore and uninstall. The Security document's uninstall line was reworded to match it and the standing rule that exit paths restore owned changes.
 
 Costs and limitations: a user who hid the icons themselves during the gap will see them shown. A crash between the hide command and its verification can leave icons hidden until the user restores them manually.
+
+## ADR-033: Prototype the R0-05 recovery state machine before spec acceptance
+
+Date: 2026-11-26. Status: accepted owner decision; prototype pending.
+
+Authority: after five review rounds left four findings open, the owner chose a code prototype over a further text round.
+
+Decision: R0-05 may implement a pure recovery state machine in `drape-core` while its specification is still not accepted. The prototype performs no I/O or native call, is not wired into App, Guard or the shell adapter, and enables no capability. Its tests run every state against every event and check the numbered invariants. Conflicts found by the compiler or tests are resolved in the specification, and the specification and prototype are reviewed together before either is accepted. This is a bounded exception to the rule that a required spec precedes implementation; it does not apply to native code.
+
+Rationale: the remaining defects are mostly undefined or conflicting state and event pairs, which exhaustive matching and tests find more reliably than prose review.
+
+Alternatives considered: another text round follows the rule but kept producing new findings. Deferring R0-05 leaves the riskiest desktop behaviour unresolved.
+
+Costs and limitations: code may need rewriting when the specification changes. A passing prototype proves internal consistency only; it is no evidence about Windows behaviour and does not lift any desktop safety gate.

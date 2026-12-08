@@ -1,6 +1,6 @@
 # Progress
 
-Single status board. Updated 2026-11-25 for [ADR-025](../MEMORY/DECISIONS.md). Target: Rust + Slint. The owner authorised Rust implementation continuation on 2026-11-25. R0-02 establishes the workspace; legacy source/CI remain preserved.
+Single status board. Updated 2026-11-30 for [ADR-025](../MEMORY/DECISIONS.md). Target: Rust + Slint. The owner authorised Rust implementation continuation on 2026-11-25. R0-02 establishes the workspace; legacy source/CI remain preserved.
 
 ## Current state
 
@@ -14,16 +14,16 @@ Legacy P1-04 partial UI and P0-03–P0-07 VM-pending harnesses are superseded as
 
 | ID | Work | Owner | Started |
 |---|---|---|---|
-| R0-05 | Recovery spec revision: four [review findings open](../MEMORY/records/2026-11-26-R0-05-spec-revision.md) after round 5; spec not accepted | orchestrator | 2026-11-26 |
+| R0-05 | Zero-owner validation before state adoption reviewed and verified; native recovery/integration pending | core-engineer (recovery_d1; handoff complete) | 2026-11-30 |
+| R1-02 | Experimental read-only native reader and fallible allocation; drive-mapping confinement/publication/App integration remain gated | shell-engineer-windows (a08_reader_hardening; handoff from a03_filesystem) | 2026-11-30 |
+| R0-06 | Native path queue admission reviewed and verified; provider/UI/native matrix pending | shell-engineer-windows (icons_d2; handoff complete) | 2026-11-30 |
 
 ## Review
 
 | ID | Work | Owner | Status |
 |---|---|---|---|
-| R0-06 | Bounded STA icon worker and raw-DIB handoff (partial) | shell-enumeration | 23 enumeration/icon/cache/path tests; 50 shell tests, 110 workspace tests, locked build/format/Clippy and 7 boundary tests pass; pixel semantics, provider/UI integration and VM matrix pending |
 | R0-08 | Deferred callback-data read and panic-safe forwarding (partial) | hook-consumer | 27 hook tests; 50 shell tests, 110 workspace tests, locked build/format/Clippy and 7 boundary tests pass; native WH_MOUSE_LL integration and VM matrix pending |
 | R1-01 | Domain models, neutral ports, snapshot, filesystem fake, ConfigStore contract and fake (partial) | core-engineer | [ConfigStore record](../MEMORY/records/2026-11-26-R1-01-config-store-contract.md): architect review ACCEPT, 126 workspace tests, 7 boundary tests; native port contracts and R1-02 dependency decision pending |
-| R1-02 | Lossless schema-1 persistence service (partial) | core-engineer | [Record](../MEMORY/records/2026-11-26-R1-02-persistence-service.md): 181 workspace tests, 8 boundary tests, two review rounds; native adapter, wiring and Windows evidence pending |
 | R0-04 | Slint native-handle diagnostic (partial spike) | shell-engineer-windows | Isolated locked Release/format/Clippy and 2 CLI tests pass; architect/QA static review passed; full native hosting and Windows matrix pending |
 | R0-03 | Rust CI and quality gates | release-engineer | QA/static review and local gates passed; integrated on main; hosted Actions pending |
 | R1-03 | Pure layout, snap and monitor recovery | core-engineer | 14 new tests, no-drift mutation and integrated gates pass; persistence/native integration and full prerequisites pending |
@@ -38,7 +38,66 @@ Current continuation: R0-06 adds a bounded STA icon worker that intentionally re
 
 ## Next work
 
-R0-02 remains REVIEW; see its [record](../MEMORY/records/2026-11-25-R0-02-rust-workspace.md). R0-03 is integrated on main with hosted Actions pending. R1-01's domain/port/fake and bounded R0-06/R0-08 adapters remain partial REVIEW and do not satisfy full migration/native acceptance. R1-02 still needs the native filesystem adapter, platform path keys and a legacy-file compatibility run. R0-06 PathKey/source and worker/UI/native integration, R0-08 native hook integration, R1-03 persistence/native integration and R0-04 full host acceptance remain pending. R0-10 and R1-06 remain BLOCKED on new evidence. No old DONE status satisfies these dependencies.
+Current parallel round (2026-11-30): `recovery_d1` and `icons_d2` own disjoint
+source files; `qa_d3` owns the sole sequential validation queue. All three
+acknowledged full assignments, resolving the prior dispatch blocker. Each session
+is capped at 20 assistant turns. Root owns shared records/cards and independent
+source review. Existing dirty changes and the three-task WIP limit are preserved.
+See the [current round record](../MEMORY/records/2026-11-30-d00-parallel-continuation.md).
+Both fixes are reviewed and verified: 39 recovery and 14 icon-worker tests,
+319 workspace tests, 122 recovery-feature shell tests, 8 architecture boundaries,
+locked Release/format/warning-denied Clippy, 95.65% Core line coverage (2792/2919)
+and two rejected mutations with exact restoration. Successive sole QA sessions
+continued the same queue at their 20-turn ceilings; no completed stage replay.
+See [final QA](../MEMORY/records/2026-11-30-d05-final-qa.md). Full native/integration
+and Windows evidence remain pending; no commit, merge, push or DONE is implied.
+
+Previous continuation attempt (2026-11-30) was blocked by empty child-agent
+assignment payloads across initial and retried dispatches. No source changes
+or new verification evidence resulted. The 20-turn session limit was retained;
+resume from b00-b04 when dispatch works. See the
+[dispatch record](../MEMORY/records/2026-11-30-c00-dispatch-blocker.md).
+
+Current owner-authorized parallel continuation (2026-11-30): `recovery_continue`
+and `icons_continue` own disjoint source files; `qa_continue` owns the sole
+sequential validation queue. Each session is capped at 20 assistant turns.
+Root owns shared records and task cards. The previous a20 QA checkpoint passed
+its integrated gates; it is historical evidence, not a rerun for this round.
+R1-02 remains WIP with native confinement/publication blockers and no active
+source writer. See the [current round record](../MEMORY/records/2026-11-30-b00-parallel-continuation.md).
+
+Current bounded changes are verified: 37 recovery tests, 12 icon-worker tests,
+315 workspace tests, 120 recovery-feature shell tests, 8 architecture boundary
+tests, locked Release/format/warning-free Clippy, 95.38% Core line coverage
+(2723/2855 lines; 93.70% regions) and two rejected behavioral mutations with
+exact source restoration. The first QA session handed its existing runner to
+a fresh sole verifier at its turn ceiling; no completed stage was replayed.
+See [final QA](../MEMORY/records/2026-11-30-b04-final-qa.md). Native integration
+and Windows evidence remain pending; no commit, merge, push or DONE is implied.
+
+Owner-authorized 2026-11-30 continuation uses ten agent sessions in waves, each capped at 20 assistant turns, with at most three child agents active and three task IDs WIP. Root owns shared files; authors preserve the dirty baseline; a single designated QA session owns the sequential validation queue. See the [ten-agent execution record](../MEMORY/records/2026-11-30-ten-agent-continuation.md). Current results are pending; historical evidence below is not a rerun.
+
+Owner-authorized next parallel round (2026-11-27): two implementation agents own disjoint source files, and `qa_continue` owns the sole sequential verification queue. Each agent session is capped at 20 assistant turns and must persist its handoff before stopping. Root owns shared records and source review. Existing dirty changes are preserved. See the [next-round record](../MEMORY/records/2026-11-27-parallel-next.md).
+
+This round is verified for its bounded scopes: accepted Safe remains terminal through owner mediation; owned temporary cleanup validates authority/identity, shares namespace admission, retains uncertainty and tombstones confirmed removal. Source review accepts both. Sole QA sessions continued the same queue within their 20-turn ceilings: 44 recovery tests, 42 publication tests, 276 workspace tests, 8 architecture boundaries, locked Release/format/warning-free Clippy, 95.28% Core line coverage (93.58% regions), and two rejected mutations with exact source restoration. The runner is finished. See [final QA](../MEMORY/records/2026-11-27-parallel-next-final-qa.md). Both full tasks remain WIP for native adapters, App/Guard integration and Windows evidence; no commit, merge or DONE is implied.
+
+Resumed owner-authorized 2026-11-27 round is verified for its bounded scopes: terminal Safe cleanup now honors fresh responsible-owner mediation, and BeforeMutation publication requires operation-specific unchanged bindings. Architect source review, both tests-first regressions and both behavioral mutations pass; final sequential QA passes 42 recovery tests, 38 publication tests, 270 workspace tests, 8 architecture boundaries, locked Release/format/warning-free Clippy and 95.06% Core line coverage (93.24% regions). Exact source bytes were restored after mutations. Two implementation sessions and successive sole-QA sessions used the requested 20-turn ceilings. See the [resumed round record](../MEMORY/records/2026-11-27-parallel-resumed.md) and [final QA](../MEMORY/records/2026-11-27-parallel-resumed-final-qa.md). Both full tasks remain WIP pending native adapters, App/Guard integration and Windows evidence. No commit, merge or DONE is implied.
+
+Earlier 2026-11-27 handoff (superseded by the resumed evidence above): the same two WIP tasks proceed in disjoint files with a 20-turn ceiling per agent session and one sequential QA owner. See the [current round record](../MEMORY/records/2026-11-27-parallel-continuation.md). Architect-approved recovery scope requires fresh authority after an uncertain terminal release; publication investigation and current-round evidence are pending. No native mutation, commit, merge or DONE is implied.
+
+Current owner-authorized round: `recovery_finalize` corrected stopped retries so only explicit Restore reacquires; HostLost and ExternalChange retain their specialized paths. `persistence_continue` bound publication admission to the registered exact bytes. Sessions stayed within 20 turns, and one QA session ran the queue sequentially. Final evidence: 5 focused recovery/loss/duplicate tests, 33 focused publication tests, 261 workspace tests, 8 architecture boundaries, 92.67% Core line coverage (88.68% regions; recovery.rs 96.31%), Release build, format, warning-free Clippy and two rejected mutations with exact hash restoration. Root resolved the boundary-runner handoff and checked 143 local links plus scoped whitespace. See the [round record](../MEMORY/records/2026-11-26-parallel-coordinated-publication.md), [final QA evidence](../MEMORY/records/2026-11-26-parallel-coordinated-publication-final-qa.md) and [interrupted-session checkpoint](../MEMORY/records/2026-11-26-parallel-coordinated-publication-qa.md). Both tasks remain WIP: native recovery/filesystem adapters, App/Guard integration and Windows 10/11 evidence are still pending. No native desktop/config operation, commit, merge or DONE is implied.
+
+Latest owner-authorized continuation: `recovery_next` joined the existing coordination and read-budget prototypes; `persistence_next` bound the temporary lifecycle to a bounded root/writer/object registry. Implementation sessions ended at 20 and 19 turns. Sole sequential QA passed 34 recovery tests, 30 publication tests, 254 workspace tests, 8 boundaries, locked Release/format/Clippy and 94.39% Core line coverage; two behavioral mutations were rejected with exact-byte restoration. `qa_next` handed the persisted queue to a fresh `qa_finish` session after reaching 20 turns. Final boundary PATH correction and warning-free nonincremental Clippy are documented in the [QA evidence](../MEMORY/records/2026-11-26-parallel-budget-binding-qa.md). Architect source review accepts these bounded subsets. Only the same two full tasks remain WIP pending native/integration/VM evidence. Existing dirty changes remain preserved; no native mutation, commit, merge or DONE is implied. See the [current checkpoint](../MEMORY/records/2026-11-26-parallel-budget-binding.md).
+
+Current owner-authorized continuation (2026-11-26): completed within the 20-turn ceiling per agent session. `recovery_round` added a pure read-budget prerequisite; `persistence_round` added a shell-local one-shot temporary lifecycle; `qa_round` completed the only sequential queue. Architect/source review and final sequential gates pass: 242 workspace tests, 8 boundary tests and Core line coverage 93.82%; see the [continuation record](../MEMORY/records/2026-11-26-parallel-recovery-temporary.md) and [QA evidence](../MEMORY/records/2026-11-26-parallel-recovery-tokens-qa.md). The same two tasks remain WIP pending native integration and platform evidence; no desktop mutation or native filesystem operation was added. Existing dirty changes remain preserved. Graph tools were unavailable; bounded source reads were used.
+
+The [parallel follow-up](../MEMORY/records/2026-11-26-parallel-follow-up.md) is reviewed for its bounded scopes: duplicate Restore preserves the pending write/settled handoff, and publication/quarantine classification rejects incomplete or contradictory evidence. Architect/QA review found and fixed two quarantine proof gaps with behavioral RED evidence. Final sequential QA passed Release, format, denied-warning Clippy, **220 workspace tests**, **8 boundary tests**, two rejected mutations with exact-byte restoration and **92.28% Core line coverage**; see the [final evidence](../MEMORY/records/2026-11-26-parallel-follow-up-qa.md). Each delegated session stayed within 20 turns. The complete tasks remain WIP because native recovery/filesystem and integration prerequisites are unfinished; no merge or DONE is implied.
+
+The immediately preceding continuation (also limited to 20 turns per agent) completed the experimental coordination kernel and lookup-free UTF-16 path-key provider; see its [QA record](../MEMORY/records/2026-11-26-parallel-continuation-qa.md). The newer scope and evidence above supersede only its ownership/checkpoint, not its code. Native actions remain unimplemented and unauthorized by these pure slices.
+
+The earlier bounded 2026-11-26 continuation implements an experimental R0-05 coordination kernel (12 focused tests passed, no visibility commands) and an R1-02 Windows literal UTF-16 `PathKeys` provider (9 focused tests passed). The stale-authority acquisition finding has a regression test. Release build, format, denied-warning Clippy, workspace tests, 8 boundary tests and two load-bearing mutations passed; Core line coverage is 91.65%. Exact evidence and environment limits are in the [continuation QA record](../MEMORY/records/2026-11-26-parallel-continuation-qa.md). These are partial reviewed slices, not full recovery or filesystem acceptance; no merge or DONE is implied. Continue the complete recovery protocol, native filesystem confinement/publication and application composition only under their existing prerequisites.
+
+R0-02 remains REVIEW; see its [record](../MEMORY/records/2026-11-25-R0-02-rust-workspace.md). R0-03 is integrated on main with hosted Actions pending. R1-01's domain/port/fake and bounded R0-06/R0-08 adapters remain partial REVIEW and do not satisfy full migration/native acceptance. R1-02 still needs the native filesystem adapter, shared path-key provider composition and a legacy-file compatibility run. R0-06 provider/source and worker/UI/native integration, R0-08 native hook integration, R1-03 persistence/native integration and R0-04 full host acceptance remain pending. R0-10 and R1-06 remain BLOCKED on new evidence. No old DONE status satisfies these dependencies.
 
 ## Phase state
 
@@ -46,7 +105,7 @@ R0-02 remains REVIEW; see its [record](../MEMORY/records/2026-11-25-R0-02-rust-w
 |---|---|
 | R0 documentation | REVIEW: R0-01 reviewed baseline, merge pending |
 | R0 Rust foundation/spikes | R0-02/R0-03 REVIEW; R0-04/R0-06/R0-08 partial REVIEW; R0-05 WIP; R0-07/R0-09 TODO; R0-10 BLOCKED |
-| R1 Rust core/UI/parity | R1-01 partial REVIEW; R1-02 partial REVIEW (fake filesystem only); R1-03 pure subset REVIEW; R1-04/R1-05 TODO; R1-06 BLOCKED |
+| R1 Rust core/UI/parity | R1-01 partial REVIEW; R1-02 WIP (service/provider/classifier subsets reviewed; native filesystem pending); R1-03 pure subset REVIEW; R1-04/R1-05 TODO; R1-06 BLOCKED |
 | P2–P5 Windows product phases | TODO, wait for Rust foundation/core |
 | P6 other platforms | Post-v1, unverified Rust/Slint support |
 

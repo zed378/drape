@@ -83,3 +83,7 @@ Remaining blockers, ranked:
    **Location:** Acquisition mapping, same-actor revalidation row; no-responsible-owner “supported unfinished phase / Any” row; later `Superseded` rows.  
    The phase set denoted by “unfinished” is never defined. If it includes `Superseded`, the ordered catch-all row consumes `Hide` and `Rearm` before their explicit rejection rows. If it excludes `Superseded`, the same-actor revalidation row has no specified route for a supported `Superseded` record: its listed branches cover `Safe`, unfinished/absent, and invalid/unsupported/legacy only.  
    **Smallest change:** define unfinished explicitly as `{Prepared, HidePending, Active, RestorePending}`. Add `Superseded` to the same-actor row’s restore-only branch, explicitly retaining supersession and requiring visible-only recovery. Keep the distinct no-owner `Superseded` purpose rows.
+
+## Draft 6 and the prototype
+
+The owner chose a prototype over another text round ([ADR-033](../DECISIONS.md)). Draft 6 edits the four findings above: succession evidence retained during mediation, an explicit authority outcome from fencing, a record-write prohibition for rejected records, and a defined unfinished phase set with its own Superseded route. No reviewer has checked draft 6. The findings stay open until the joint review of spec and prototype.

@@ -85,6 +85,25 @@ The [passive enumeration continuation](../MEMORY/records/2026-11-25-enumeration-
 
 ## R1-02 compatibility prerequisites — 2026-11-25
 
+2026-11-30 native-reader review found a remaining layout contradiction: the data
+model's File Locations section uses `backup/` and `quarantine/` subdirectories,
+while the R1-02 native specification confines managed backup/quarantine files to
+immediate root children with prefixed GUID names. Default assumption: the
+experimental reader handles only literal `config.json`, selects no backup layout
+and provides no mutation authority. Architect must trace the intended decision
+and apply the deviation protocol before complete native adapter integration.
+See the [architecture review](../MEMORY/records/2026-11-30-a01-architecture-review.md).
+
+The experimental current-config reader also lacks final-root/drive-mapping
+identity proof: fixed NTFS drive type does not exclude a substituted DOS drive,
+and retained directory handles do not pin the textual drive mapping used for a
+later open. Default assumption: this helper remains read-only, experimental and
+unwired, with no production confinement acceptance or publication authority.
+Native adapter work must verify the final opened root/leaf identity or use a
+reviewed root-relative open before integration; a one-time alias query is not
+treated as proof against rebind races. See the
+[integration review](../MEMORY/records/2026-11-30-a09-integration-review.md).
+
 Source review found that the legacy writer's flat quick-hide property and enum spellings differ from the abridged documentation example. Default assumption: retain both supported representations losslessly, preserve timestamp precision, and refuse ambiguous/conflicting aliases until their handling is specified. No schema change is implied. The architect and Core/Infrastructure implementers must settle these cases, filesystem operation signatures and parser resource budgets in [the R1-02 spec](../MEMORY/specs/R1-02-durable-config.md) before persistence implementation. Limits need hand-written sanitized fixtures for both the 500-desktop-item matrix and the legacy 2,500-reference serialization profile; no numeric cap is inferred from either profile. See the [continuation record](../MEMORY/records/2026-11-25-icon-cache-validation-continuation.md).
 
 ## Parallel continuation assumption — 2026-11-25

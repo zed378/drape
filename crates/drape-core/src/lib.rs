@@ -5,6 +5,7 @@ pub mod config_store;
 pub mod domain;
 pub mod layout;
 pub mod ports;
+pub mod recovery;
 
 /// Measured platform support. Unsupported is the safe initial state.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
