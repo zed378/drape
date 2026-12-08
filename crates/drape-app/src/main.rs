@@ -3,6 +3,10 @@
 
 use std::process::ExitCode;
 
+mod lifecycle;
+mod tray_commands;
+mod window_generation;
+
 #[derive(Debug, PartialEq, Eq)]
 enum Command {
     Run,

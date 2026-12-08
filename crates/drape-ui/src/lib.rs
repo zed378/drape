@@ -7,5 +7,6 @@ mod generated {
     slint::include_modules!();
 }
 
+pub mod drape_chooser;
 mod presentation;
 pub use presentation::run;
