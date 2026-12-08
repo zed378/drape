@@ -1179,6 +1179,71 @@ mod tests {
     }
 
     #[test]
+    fn host_loss_suspension_survives_restore_and_restart() {
+        let mut m = machine();
+        let started = acquire(
+            &mut m,
+            snapshot(
+                RecordClass::Active,
+                OwnerClass::Absent,
+                Authority::NewlyGranted(2),
+            ),
+        );
+        let write = started.effect.unwrap();
+        assert_eq!(write.kind, EffectKind::WriteRestorePending);
+
+        let fence = m.step(Event::HostLost).effect.unwrap();
+        assert_eq!(fence.kind, EffectKind::FenceSnapshot);
+        assert!(m.host_wait_required());
+        assert!(m.restore_only);
+        assert_eq!(m.purpose, Purpose::Restore);
+
+        // The loss fences the old write; its late acknowledgement cannot clear
+        // the suspension or authorize a new visibility operation.
+        assert_eq!(
+            m.step(Event::Reply {
+                id: write.id,
+                reply: Reply::Done,
+            }),
+            Transition::default()
+        );
+        assert_eq!(m.pending, Some(fence));
+
+        let next = m.step(Event::Reply {
+            id: fence.id,
+            reply: Reply::Snapshot(snapshot(
+                RecordClass::Active,
+                OwnerClass::Absent,
+                Authority::NewlyGranted(3),
+            )),
+        });
+        let write = next.effect.unwrap();
+        assert_eq!(write.kind, EffectKind::WriteRestorePending);
+        assert!(m.host_wait_required());
+        assert_eq!(m.purpose, Purpose::Restore);
+
+        assert_eq!(
+            m.step(Event::Reply {
+                id: write.id,
+                reply: Reply::Done,
+            })
+            .result,
+            Some(Outcome::ReadyForRecovery)
+        );
+        let before_restart = m;
+        assert_eq!(m.step(Event::Restore), Transition::default());
+        assert_eq!(m, before_restart);
+
+        let restarted = m.step(Event::Start(Purpose::Normal));
+        assert_eq!(restarted.effect.unwrap().kind, EffectKind::AcquireSnapshot);
+        assert!(m.host_wait_required());
+        assert!(m.restore_only);
+        assert_eq!(m.purpose, Purpose::Restore);
+        assert_eq!(m.step(Event::Hide).result, Some(Outcome::Failed));
+        assert_eq!(m.step(Event::Rearm).result, Some(Outcome::Failed));
+    }
+
+    #[test]
     fn duplicate_restore_keeps_matching_write_failure_observable() {
         let mut m = machine();
         let started = acquire(
