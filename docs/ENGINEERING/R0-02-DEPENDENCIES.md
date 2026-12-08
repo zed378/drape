@@ -215,9 +215,9 @@ Generated from locked Cargo metadata filtered to x86_64-pc-windows-msvc. Include
 | scoped-tls-hkt | 0.1.5 | MIT/Apache-2.0 | unspecified |
 | scopeguard | 1.2.0 | MIT OR Apache-2.0 | unspecified |
 | semver | 1.0.28 | MIT OR Apache-2.0 | 1.68 |
-| serde | 1.0.229 | MIT OR Apache-2.0 | 1.56 |
-| serde_core | 1.0.229 | MIT OR Apache-2.0 | 1.56 |
-| serde_derive | 1.0.229 | MIT OR Apache-2.0 | 1.71 |
+| serde | 1.0.230 | MIT OR Apache-2.0 | 1.56 |
+| serde_core | 1.0.230 | MIT OR Apache-2.0 | 1.56 |
+| serde_derive | 1.0.230 | MIT OR Apache-2.0 | 1.71 |
 | serde_json | 1.0.157 | MIT OR Apache-2.0 | 1.71 |
 | serde_spanned | 0.6.9 | MIT OR Apache-2.0 | 1.66 |
 | shlex | 1.3.0 | MIT OR Apache-2.0 | 1.46.0 |
