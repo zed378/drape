@@ -11,6 +11,7 @@ pub fn capabilities() -> drape_core::PlatformCapabilities {
 pub mod accessibility_settings;
 pub mod drop_payload;
 pub mod guard_ipc;
+pub mod guard_pipe;
 pub mod icon_pixels;
 pub mod icons;
 pub mod ole_registration;

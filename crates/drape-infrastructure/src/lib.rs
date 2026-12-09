@@ -3,3 +3,5 @@
 
 pub mod config;
 pub mod logging;
+pub mod logging_sink;
+pub mod recovery_record_json;
