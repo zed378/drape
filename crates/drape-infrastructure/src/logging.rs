@@ -93,6 +93,9 @@ pub fn redact_free_text(text: &str) -> Result<&'static str, LogFieldError> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LogDate {
     ordinal: u32,
+    year: u16,
+    month: u8,
+    day: u8,
 }
 
 impl LogDate {
@@ -131,7 +134,18 @@ impl LogDate {
                 + prior_year / 400
                 + prior_months
                 + u32::from(day),
+            year,
+            month,
+            day,
         })
+    }
+
+    /// The daily log basename `drape-YYYY-MM-DD.log`; built from the date only.
+    pub fn file_name(self) -> String {
+        format!(
+            "drape-{:04}-{:02}-{:02}.log",
+            self.year, self.month, self.day
+        )
     }
 
     fn from_log_name(name: &str) -> Option<Self> {

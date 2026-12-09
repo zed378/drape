@@ -106,7 +106,7 @@ impl<S: LogFileStore> LogSink<S> {
         now: u64,
     ) -> SinkReport {
         let mut report = SinkReport::default();
-        let name = daily_file_name(date);
+        let name = date.file_name();
         if self
             .latest_file
             .as_ref()
