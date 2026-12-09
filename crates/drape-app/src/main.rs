@@ -3,12 +3,13 @@
 
 use std::process::ExitCode;
 
+mod composition;
 mod lifecycle;
 mod rearm_consent;
 mod tray_commands;
 mod window_generation;
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Command {
     Run,
     Help,
@@ -33,24 +34,89 @@ fn main() -> ExitCode {
             );
             ExitCode::SUCCESS
         }
-        Ok(Command::Restore) => match drape_shell_windows::recovery::restore_desktop() {
-            Ok(()) => ExitCode::SUCCESS,
-            Err(error) => {
-                eprintln!("{error}");
-                ExitCode::from(2)
-            }
-        },
-        Ok(Command::Run) => match drape_ui::run() {
-            Ok(()) => ExitCode::SUCCESS,
-            Err(error) => {
-                eprintln!("Drape UI could not start: {error}");
-                ExitCode::FAILURE
-            }
-        },
+        Ok(command @ (Command::Run | Command::Restore)) => {
+            let mut effects = AppEffects::default();
+            let mut logs = drape_infrastructure::logging::LogQueue::<32>::new();
+            ExitCode::from(composition::run(command, &mut effects, &mut logs))
+        }
         Err(error) => {
             eprintln!("{error}");
             ExitCode::from(2)
         }
+    }
+}
+
+#[derive(Default)]
+struct AppEffects {
+    #[cfg(windows)]
+    instance: Option<drape_shell_windows::single_instance::InstanceMutex>,
+}
+
+impl composition::Effects for AppEffects {
+    fn acquire_owner(&mut self) -> Result<bool, ()> {
+        #[cfg(windows)]
+        {
+            use drape_shell_windows::single_instance::{
+                InstanceMutex, InstanceName, InstanceOutcome, current_session_id,
+            };
+            let session_id = current_session_id().map_err(|error| {
+                eprintln!("Could not determine the Windows session: {error}");
+            })?;
+            let name = InstanceName::new(session_id, "Drape").map_err(|_| ())?;
+            match InstanceMutex::create(&name) {
+                InstanceOutcome::Acquired(owner) => {
+                    self.instance = Some(owner);
+                    Ok(true)
+                }
+                InstanceOutcome::AlreadyOwned(owner) => {
+                    self.instance = Some(owner);
+                    Ok(false)
+                }
+                InstanceOutcome::Failed(error) => {
+                    eprintln!("Could not reserve the Drape session: {error}");
+                    Err(())
+                }
+            }
+        }
+        #[cfg(not(windows))]
+        {
+            Err(())
+        }
+    }
+
+    fn duplicate_notice(&mut self) {
+        eprintln!("A Drape instance already owns this session; no signalling is available.");
+    }
+
+    fn run_ui(&mut self) -> Result<(), ()> {
+        drape_ui::run().map_err(|error| {
+            eprintln!("Drape UI could not start: {error}");
+        })
+    }
+
+    fn suspend_rehide(&mut self) {}
+
+    fn restore_desktop(&mut self) -> Result<(), ()> {
+        drape_shell_windows::recovery::restore_desktop().map_err(|error| {
+            eprintln!("{error}");
+        })
+    }
+
+    fn native_icon_visibility(&self) -> bool {
+        drape_shell_windows::capabilities().native_icon_visibility
+    }
+
+    fn flush_config(&mut self) -> Result<(), lifecycle::FlushFailure> {
+        Ok(())
+    }
+
+    fn flush_log(&mut self) -> Result<(), lifecycle::FlushFailure> {
+        // TODO(R1-05): persist the bounded redacted lifecycle queue to the rolling sink.
+        Ok(())
+    }
+
+    fn log_overflow(&mut self) {
+        eprintln!("A lifecycle log event was dropped because the bounded queue is full.");
     }
 }
 

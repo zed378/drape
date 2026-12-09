@@ -1,6 +1,4 @@
-//! Pure lifecycle decisions; effects are executed by the eventual App adapter.
-// R1-05 will wire this R0-09 coordinator into the composition root.
-#![cfg_attr(not(test), allow(dead_code))]
+//! Pure lifecycle decisions; effects are executed by the App composition adapter.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum RestoreOutcome {
@@ -14,6 +12,7 @@ pub(crate) enum RestoreOutcome {
 pub(crate) struct FlushFailure;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(not(test), allow(dead_code))] // R1-05 connects the remaining Guard event sources.
 pub(crate) enum GuardReadiness {
     Ready,
     Failed,
@@ -28,7 +27,10 @@ pub(crate) enum Event {
     DuplicateInstanceDetected,
     RestoreRequest,
     Shutdown,
+    // R1-05 connects Guard readiness and loss to the composition driver.
+    #[cfg_attr(not(test), allow(dead_code))]
     GuardReadiness(GuardReadiness),
+    #[cfg_attr(not(test), allow(dead_code))]
     GuardLost,
     RestoreFinished(RestoreOutcome),
     ConfigFlushed(Result<(), FlushFailure>),
@@ -171,11 +173,13 @@ impl Lifecycle {
         }
     }
 
+    #[cfg(test)]
     pub(crate) fn rehide_suspended(&self) -> bool {
         // Readiness alone cannot supply durable intent or authorize rearming.
         true
     }
 
+    #[cfg(test)]
     pub(crate) fn guard_responsibility_retained(&self) -> bool {
         self.outcome == RestoreOutcome::Pending
     }
