@@ -19,24 +19,117 @@ pub(crate) fn run_ui() -> Result<(), ()> {
             drape_core::AccessibilityPreferences::default()
         }
     };
-    drape_ui::run_with_started(drape_ui::RunOptions { accessibility }, |_ui| {
+    // Owned by this frame so the tray outlives `on_started` and is dropped after the
+    // UI loop returns, before shutdown restore and flushes run in the caller.
+    #[cfg(windows)]
+    let tray_runtime: std::rc::Rc<std::cell::RefCell<Option<native::TrayRuntime>>> =
+        std::rc::Rc::default();
+    let result = drape_ui::run_with_started(drape_ui::RunOptions { accessibility }, |ui| {
         #[cfg(windows)]
-        {
-            let menu = tray_menu();
-            let spec = drape_shell_windows::tray::TrayIconSpec::new("Drape");
-            if let Ok(spec) = spec {
-                let result = drape_shell_windows::tray::WindowsTray::create_with_menu(
-                    spec,
-                    1,
-                    menu,
-                    Box::new(|| {}),
-                );
-                let _ = optional_tray(result, || {
-                    eprintln!("Drape tray could not start; continuing without tray")
-                });
+        native::start(&tray_runtime, ui);
+        #[cfg(not(windows))]
+        let _ = ui;
+    })
+    .map_err(|_| ());
+    #[cfg(windows)]
+    native::stop(&tray_runtime);
+    result
+}
+
+#[cfg(windows)]
+mod native {
+    use super::{CommandEffects, CommandRuntime, optional_tray, tray_menu};
+    use crate::tray_commands::AppCommand;
+    use drape_shell_windows::tray::{TrayEvent, TrayIconSpec, WindowsTray};
+    use std::{
+        cell::RefCell,
+        rc::{Rc, Weak},
+    };
+
+    const TRAY_GENERATION: u64 = 1;
+
+    pub(super) struct TrayRuntime {
+        tray: WindowsTray,
+        commands: CommandRuntime,
+        next_delivery: u64,
+    }
+
+    struct UiEffects<'a> {
+        ui: &'a drape_ui::UiHandle,
+    }
+
+    impl CommandEffects for UiEffects<'_> {
+        fn quit(&mut self) {
+            self.ui.quit();
+        }
+        fn restore(&mut self) -> bool {
+            drape_shell_windows::recovery::restore_desktop().is_ok()
+        }
+        fn record(&mut self, command: AppCommand, succeeded: bool) {
+            // TODO(R1-05): route into the redacted lifecycle queue once it is shared.
+            if !succeeded {
+                eprintln!("Drape tray command {command:?} was not completed");
             }
         }
-    }).map_err(|_| ())
+        fn flush(&mut self) {}
+    }
+
+    pub(super) fn start(slot: &Rc<RefCell<Option<TrayRuntime>>>, ui: drape_ui::UiHandle) {
+        let Ok(spec) = TrayIconSpec::new("Drape") else {
+            return;
+        };
+        let weak = Rc::downgrade(slot);
+        let waker_ui = ui.clone();
+        let waker = Box::new(move || {
+            let weak = weak.clone();
+            let ui = waker_ui.clone();
+            waker_ui.defer(move || drain(&weak, &ui));
+        });
+        let created = WindowsTray::create_with_menu(spec, TRAY_GENERATION, tray_menu(), waker);
+        if let Some(tray) = optional_tray(created, || {
+            eprintln!("Drape tray could not start; continuing without tray");
+        }) {
+            *slot.borrow_mut() = Some(TrayRuntime {
+                tray,
+                commands: CommandRuntime::new(),
+                next_delivery: 1,
+            });
+        }
+    }
+
+    fn drain(slot: &Weak<RefCell<Option<TrayRuntime>>>, ui: &drape_ui::UiHandle) {
+        let Some(slot) = slot.upgrade() else {
+            return;
+        };
+        let Ok(mut guard) = slot.try_borrow_mut() else {
+            return;
+        };
+        let Some(runtime) = guard.as_mut() else {
+            return;
+        };
+        while let Some(event) = runtime.tray.try_recv() {
+            let Ok(event) = runtime.tray.handle(TRAY_GENERATION, event) else {
+                continue;
+            };
+            if let TrayEvent::Command(raw_id) = event {
+                let delivery = runtime.next_delivery;
+                runtime.next_delivery = runtime.next_delivery.saturating_add(1);
+                let mut effects = UiEffects { ui };
+                runtime.commands.dispatch(
+                    TRAY_GENERATION,
+                    delivery,
+                    u32::from(raw_id),
+                    &mut effects,
+                );
+            }
+        }
+    }
+
+    pub(super) fn stop(slot: &Rc<RefCell<Option<TrayRuntime>>>) {
+        if let Some(mut runtime) = slot.borrow_mut().take() {
+            let _ = runtime.tray.shutdown();
+        }
+    }
 }
 
 pub(crate) fn tray_menu() -> drape_shell_windows::tray::TrayMenu {
@@ -78,12 +171,18 @@ pub(crate) trait CommandEffects {
 pub(crate) struct CommandRuntime {
     router: TrayCommandRouter<16, 64>,
 }
+
+const QUIT_RAW_ID: u32 = 3;
 impl CommandRuntime {
     pub(crate) fn new() -> Self {
         Self {
             router: TrayCommandRouter::new(1),
         }
     }
+    fn quit_requested(&self, command_id: u32) -> bool {
+        command_id == QUIT_RAW_ID
+    }
+
     pub(crate) fn dispatch<E: CommandEffects>(
         &mut self,
         generation: u64,
@@ -107,6 +206,9 @@ impl CommandRuntime {
                     effects.flush();
                 }
             });
+        if self.quit_requested(command_id) {
+            self.router.shutdown();
+        }
     }
 }
 
@@ -239,7 +341,7 @@ mod tests {
         runtime.dispatch(1, 2, 3, &mut effects);
         runtime.dispatch(1, 3, 3, &mut effects);
         assert_eq!(effects.quits, 1);
-        assert_eq!(effects.flushes, 2);
+        assert_eq!(effects.flushes, 1);
         assert_eq!(effects.outcomes, [(AppCommand::RequestRearm, false)]);
     }
     #[test]

@@ -28,4 +28,21 @@ export component BaselineWindow inherits Window {
     }
 
 }
-export { ItemGridView } from "item_grid.slint";
+import { ItemCell, ItemGridView } from "item_grid.slint";
+export { ItemCell }
+
+// Hosts the grid until R1-04 places it inside a Drape panel window.
+export component ItemGridWindow inherits Window {
+    in property <[ItemCell]> cells;
+    in property <int> columns: 4;
+    in property <color> panel-background;
+    in property <color> panel-foreground;
+    callback key-command(string, bool, bool);
+    background: root.panel-background;
+    ItemGridView {
+        cells: root.cells;
+        columns: root.columns;
+        panel-foreground: root.panel-foreground;
+        key-command(name, control, shift) => { root.key-command(name, control, shift); }
+    }
+}

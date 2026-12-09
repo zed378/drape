@@ -11,15 +11,25 @@ export component ItemGridView inherits FocusScope {
     in property <length> cell-spacing: 12px;
     in property <int> columns: 4;
     in property <color> panel-foreground;
-    callback key-command(string);
+    // Key name plus Control and Shift state; the Rust adapter owns all behaviour.
+    callback key-command(string, bool, bool);
+
+    function forward(name: string, event: KeyEvent) {
+        root.key-command(name, event.modifiers.control, event.modifiers.shift);
+    }
 
     key-pressed(event) => {
-        if (event.text == "Left" || event.text == "Right" || event.text == "Up" || event.text == "Down" ||
-            event.text == "Home" || event.text == "End" || event.text == "PageUp" || event.text == "PageDown" ||
-            event.text == "Enter" || event.text == "Delete" || event.text == "Space") {
-            root.key-command(event.text);
-            accept
-        }
+        if (event.text == Key.LeftArrow) { forward("Left", event); return accept; }
+        if (event.text == Key.RightArrow) { forward("Right", event); return accept; }
+        if (event.text == Key.UpArrow) { forward("Up", event); return accept; }
+        if (event.text == Key.DownArrow) { forward("Down", event); return accept; }
+        if (event.text == Key.Home) { forward("Home", event); return accept; }
+        if (event.text == Key.End) { forward("End", event); return accept; }
+        if (event.text == Key.PageUp) { forward("PageUp", event); return accept; }
+        if (event.text == Key.PageDown) { forward("PageDown", event); return accept; }
+        if (event.text == Key.Return) { forward("Enter", event); return accept; }
+        if (event.text == Key.Delete) { forward("Delete", event); return accept; }
+        if (event.text == Key.Space) { forward("Space", event); return accept; }
         reject
     }
 
