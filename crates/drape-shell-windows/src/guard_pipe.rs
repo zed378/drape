@@ -103,8 +103,8 @@ mod native {
         WriteFile,
     };
     use windows::Win32::System::Pipes::{
-        ConnectNamedPipe, CreateNamedPipeW, DisconnectNamedPipe, GetNamedPipeClientProcessId,
-        PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_WAIT,
+        ConnectNamedPipe, CreateNamedPipeW, GetNamedPipeClientProcessId, PIPE_READMODE_BYTE,
+        PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_WAIT,
     };
     use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
     use windows::core::{PCWSTR, PWSTR};
@@ -347,16 +347,10 @@ mod native {
         }
     }
 
-    impl Drop for GuardPipeConnection {
-        fn drop(&mut self) {
-            if self.server {
-                // SAFETY: owns this server endpoint exclusively; no pending I/O
-                // borrows exist at drop. Never disconnects a client-side handle.
-                let _ = unsafe { DisconnectNamedPipe(self.handle.0) };
-            }
-            // OwnedHandle closes once after disconnection, including error paths.
-        }
-    }
+    // No DisconnectNamedPipe on drop: it discards bytes the peer has not read yet,
+    // which lost the final DisarmAck in the in-process round trip. Each server
+    // instance serves one connection, so closing the handle (OwnedHandle) suffices
+    // and lets the client drain buffered acknowledgements before it sees EOF.
 }
 
 #[cfg(test)]
