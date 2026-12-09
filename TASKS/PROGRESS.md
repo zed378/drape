@@ -38,6 +38,15 @@ Current continuation: R0-06 adds a bounded STA icon worker that intentionally re
 
 ## Next work
 
+Codex round e60 (2026-12-10): six scopes under the standing owner instruction.
+App now starts the tray (menu with Re-enable icon hiding disabled), reads
+high-contrast preferences and writes the lifecycle log to the per-user log
+folder at shutdown. Added process identity validation, the Guard server driver,
+the Slint item grid view and a pure Drape application service. 514 workspace
+tests pass. Guard is still not launched and still refuses readiness; production
+hiding stays disabled (Q-25). See the
+[e60 record](../MEMORY/records/2026-12-10-e60-codex-round7.md).
+
 Codex round e50 (2026-12-09): continuation under the same owner instruction
 (parallel local Codex, max 20 actions each, direct merge to main). Eight
 disjoint scopes: R0-05 state.json parser/serializer, Guard named pipe transport

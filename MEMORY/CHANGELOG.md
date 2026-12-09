@@ -8,6 +8,11 @@ Format loosely follows Keep a Changelog. Dates are absolute. There is no release
 
 ## Unreleased
 
+### 2026-12-10 - Round 7 runtime wiring ([record](./records/2026-12-10-e60-codex-round7.md))
+
+- **Added:** runtime tray (Settings, Restore desktop icons, disabled Re-enable icon hiding, Quit) drained on the UI loop; high-contrast preference at startup; lifecycle log written to the per-user log folder on shutdown; `UiHandle` and `run_with_started`; process identity validation; Guard server driver; Slint item grid view; pure Drape application service.
+- **Pending:** Guard launch and native pipe serving, settings UI, Drape panels on the desktop, config load at startup, Windows interactive evidence, VM spike (Q-25).
+
 ### 2026-12-09 - Round 6 slices ([record](./records/2026-12-09-e50-codex-round6.md))
 
 - **Added:** strict bounded `state.json` parse and canonical v1 serialization; owner-only Guard named pipe transport with bounded framing; pure Guard arm/heartbeat/restore state machine; translucent and high-contrast UI themes with `run_with`; tray context menu and event-loop waker; item grid model; save debouncer; rolling log sink over a store port.

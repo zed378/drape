@@ -10,6 +10,12 @@ Current status is in [`../TASKS/PROGRESS.md`](../TASKS/PROGRESS.md), not here.
 
 | Date | Task | Record | Hook |
 |---|---|---|---|
+| 2026-12-10 | R0-05 / R0-09 / R1-04 / R1-05 | [Codex round 7](./records/2026-12-10-e60-codex-round7.md) | 6 agents; tray, preferences and log sink run at runtime; 514 tests; Guard still not launched. |
+| 2026-12-10 | R1-05 | [Log directory](./records/2026-12-10-R1-05-log-directory.md) | Round 7 slice; temp-dir tests only. |
+| 2026-12-10 | R0-05 | [Process identity](./records/2026-12-10-R0-05-process-identity.md) | Round 7 slice; own process only. |
+| 2026-12-10 | R0-05 | [Guard server driver](./records/2026-12-10-R0-05-guard-server.md) | Round 7 slice; fakes only. |
+| 2026-12-10 | R1-04 | [Item grid view](./records/2026-12-10-R1-04-item-grid-view.md) | Round 7 slice; no interactive rendering. |
+| 2026-12-10 | R1-05 | [Application service](./records/2026-12-10-R1-05-app-service.md) | Round 7 slice; pure Core. |
 | 2026-12-09 | R0-05 / R0-07 / R0-09 / R1-04 / R1-05 | [Codex round 6](./records/2026-12-09-e50-codex-round6.md) | 8 agents; 481 workspace tests pass; nothing new wired into runtime; hiding still disabled. |
 | 2026-12-09 | R0-05 | [state.json adapter](./records/2026-12-09-R0-05-record-json.md) | Round 6 slice; strict bounded parse, canonical v1 output. |
 | 2026-12-09 | R0-05 | [Guard named pipe](./records/2026-12-09-R0-05-guard-pipe.md) | Round 6 slice; one in-process pipe test, no Guard process wiring. |
