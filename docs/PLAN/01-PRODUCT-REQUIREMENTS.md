@@ -45,7 +45,7 @@ Status: target requirements, revised 2026-11-25 for Rust + Slint (ADR-025). Prio
 | FR-23 | Emergency recovery: `--restore-desktop` and Guard | M | 2 |
 | FR-09 | Rollup | S | 3 |
 | FR-10 | Quick-hide by double-clicking the desktop | S | 2 |
-| FR-11 | Style: tint, opacity, blur, icon size, font, spacing | S | 3 |
+| FR-11 | Style: tint, opacity, blur (post-MVP per Q-19/ADR-034; MVP uses translucent colour), icon size, font, spacing | S | 3 |
 | FR-12 | Snap to screen edges and other Drapes | S | 3 |
 | FR-13 | Lock a Drape (no move/resize) | S | 3 |
 | FR-14 | Shell context menu for items (Open with, Properties, …) | S | 3 |

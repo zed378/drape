@@ -26,7 +26,7 @@ The current [`drape-app` entry point](../../crates/drape-app/src/main.rs) parses
 | Logs are local and redacted, paths only at Debug, with a rolling writer and explicit flush lifetime; log failure cannot prevent recovery. | [system architecture](../../docs/ARCHITECTURE/00-SYSTEM-ARCHITECTURE.md); [security](../../docs/SECURITY/00-SECURITY-AND-PRIVACY.md) |
 | Existing ceilings are idle CPU <0.5% average, combined App + Guard working set <100 MB after 30 minutes at 20 Drapes × 20 items, and startup median <1.5 s on SSD. Measure additional private bytes, GPU memory, per-panel growth and binary/package sizes. | [ADR-025](../DECISIONS.md); [migration](../../docs/ARCHITECTURE/03-RUST-MIGRATION.md); [testing](../../docs/TESTING/00-TESTING-STRATEGY.md) |
 | No network or telemetry by default; the App stays non-elevated. Membership changes do not move, rename or delete user files. | [security](../../docs/SECURITY/00-SECURITY-AND-PRIVACY.md); [CLAUDE.md](../../CLAUDE.md) |
-| Q-19 blur MVP priority, Q-20 tighter RAM/size budgets, Q-21 backend/renderer/native integration, and Q-22 Rust packaging/updater remain open. | [backlog](../../TASKS/BACKLOG.md); [ADR-025](../DECISIONS.md) |
+| Owner answers 2026-12-09 (ADR-034): Q-19 MVP translucent without blur; Q-20 keep App + Guard <100 MB until R0-09 measurements; Q-21 tray uses an own `Shell_NotifyIconW` wrapper (backend/renderer/UIA/drop still open); Q-22 Velopack evaluated in P5-03. | [backlog](../../TASKS/BACKLOG.md); [ADR-025](../DECISIONS.md) |
 
 ## Scope and non-goals
 

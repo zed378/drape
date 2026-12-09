@@ -14,6 +14,8 @@
 
 ### P4-01 — Folder portal
 
+> Spec prerequisite answered 2026-12-09 (Q-23, [ADR-034](../MEMORY/DECISIONS.md)): tabs are pages inside one Drape with single-owner membership; folder portals are read-only projections with their own durable ID and no membership; schema 1 stays compatible.
+
 | | |
 |---|---|
 | **Status** | TODO |
@@ -99,6 +101,8 @@ Rules tab: create/edit/reorder, impact preview, "Apply now" button.
 
 ### P4-04 — Desktop pages
 
+> Spec prerequisite answered 2026-12-09 (Q-23, [ADR-034](../MEMORY/DECISIONS.md)): tabs are pages inside one Drape with single-owner membership; folder portals are read-only projections with their own durable ID and no membership; schema 1 stays compatible.
+
 | | |
 |---|---|
 | **Status** | TODO |
@@ -183,6 +187,8 @@ Export to a `.drape.json` file with an "anonymise paths" option; import in merge
 ---
 
 ### P4-07 — Tabs inside a Drape (optional)
+
+> Spec prerequisite answered 2026-12-09 (Q-23, [ADR-034](../MEMORY/DECISIONS.md)): tabs are pages inside one Drape with single-owner membership; folder portals are read-only projections with their own durable ID and no membership; schema 1 stays compatible.
 
 | | |
 |---|---|

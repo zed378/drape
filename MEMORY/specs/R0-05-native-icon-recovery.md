@@ -4,7 +4,7 @@
 **Revised:** 2026-11-26  
 **Task:** R0-05  
 **Author:** orchestrator; revision drafted by `codex exec` sessions coordinated by a Claude Code session  
-**Status:** draft revision, **not accepted**. Draft 6 edits the four round 5 findings and has not been reviewed. A pure prototype is allowed under [ADR-033](../DECISIONS.md); spec and prototype are reviewed together before acceptance. See the [revision record](../records/2026-11-26-R0-05-spec-revision.md).  
+**Status:** draft revision, **not accepted**. Owner answers 2026-12-09 ([ADR-034](../DECISIONS.md)): Q-24 and Q-26 closed, Q-25 waits for VM measurements; see Open Questions. Draft 6 edits the four round 5 findings and has not been reviewed. A pure prototype is allowed under [ADR-033](../DECISIONS.md); spec and prototype are reviewed together before acceptance. See the [revision record](../records/2026-11-26-R0-05-spec-revision.md).  
 **Spec refs:** [Windows integration](../../docs/PLATFORM/00-WINDOWS-INTEGRATION.md), [Security](../../docs/SECURITY/00-SECURITY-AND-PRIVACY.md), [System architecture](../../docs/ARCHITECTURE/00-SYSTEM-ARCHITECTURE.md), [Rust migration](../../docs/ARCHITECTURE/03-RUST-MIGRATION.md), ADR-006, ADR-008, ADR-025 and ADR-032 in [Decisions](../DECISIONS.md)
 
 ## Problem
@@ -419,5 +419,11 @@ These are proposed backlog entries, not accepted deviations. ADR-032 settles ver
 | Q-24 | Which explicit product action supplies resolved-state rearm consent? | No timed/automatic rearm; hiding stays suspended until old cleanup succeeds and authenticated explicit consent and a fresh baseline succeed |
 | Q-25 | Are measured races, detection limits, recovery latency and bounds acceptable? | Production hiding stays disabled until evidence and policy approval |
 | Q-26 | Approve version 1 namespace and legacy compatibility treatment | Preserve unsupported/legacy bytes read-only; manual recovery may be necessary |
+
+Owner answers 2026-12-09 ([ADR-034](../DECISIONS.md)):
+
+- Q-24: an explicit tray/Settings "Re-enable icon hiding" command plus a confirmation dialog is the only rearm consent; never automatic or timed.
+- Q-25: measure the spike in a checkpointed Windows 10/11 VM first ([harness and runbook](../../spikes/r0-05-icon-recovery/)); production hiding stays disabled until the owner approves the numbers.
+- Q-26: version 1 `(1,1)` approved; legacy records stay read-only with `recordWriteProhibited` and manual `--restore-desktop`; no migrator.
 
 Native mechanism selection remains R0-05 / existing Q-21 and requires spike evidence.

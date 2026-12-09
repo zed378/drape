@@ -779,3 +779,24 @@ Rationale: the remaining defects are mostly undefined or conflicting state and e
 Alternatives considered: another text round follows the rule but kept producing new findings. Deferring R0-05 leaves the riskiest desktop behaviour unresolved.
 
 Costs and limitations: code may need rewriting when the specification changes. A passing prototype proves internal consistency only; it is no evidence about Windows behaviour and does not lift any desktop safety gate.
+
+## ADR-034: Owner answers to Q-19 to Q-26
+
+Date: 2026-12-09. Status: accepted owner decisions (decision cards answered by Muhammad).
+
+Decision:
+- Q-19: the MVP background is translucent colour without blur. Blur/acrylic remains planned as a post-MVP setting; no blur work before then.
+- Q-20: the App + Guard working-set ceiling stays below 100 MB. Tighter RAM and size targets are set only after R0-09 Windows measurements; no new gate thresholds now.
+- Q-21 (tray part only): the tray icon uses a Drape-owned `Shell_NotifyIconW` wrapper in `drape-shell-windows` over the existing `windows` crate, with a Shell-owned hidden message window and TaskbarCreated re-registration. The Slint backend/renderer, UIA and drop integration parts of Q-21 stay open.
+- Q-22: Velopack stays the preferred packaging/update path but is locked only after P5-03 evaluates it with the Rust App + Guard (footprint, rollback, uninstall, Guard recovery).
+- Q-23: tabs are pages inside one Drape; each item keeps one owning Drape/page membership. Folder portals are read-only projections with their own durable ID and no membership. Schema 1 stays compatible; no version bump.
+- Q-24: the only consent that rearms icon hiding after recovery is an explicit tray or Settings command ("Re-enable icon hiding") followed by a confirmation dialog. Rearm is never automatic or timed, and an ordinary Hide never rearms.
+- Q-25: production icon hiding stays disabled until the R0-05 native spike is measured in a checkpointed Windows 10/11 VM (read-to-command race, detection limits, recovery latency, retry bounds) and the owner approves the numbers. The spike is never run on a development host.
+- Q-26: recovery record version 1 is `(schemaVersion, protocolVersion) = (1, 1)`. Legacy C# records are preserved byte-for-byte, never reinterpreted or overwritten (`recordWriteProhibited`), and the user is directed to a manual `--restore-desktop`. No migrator is written.
+
+Rationale: these answers unblock the tray wrapper, recovery record validation, Guard IPC framing and the pure rearm-consent path while keeping every unmeasured native risk disabled.
+
+Alternatives considered: Q-21 tray: the `tray-icon` crate (adds a dependency and its own window/event model) or deferring the tray (blocks R0-09 lifecycle wiring). Q-19: blur in the MVP (more renderer/compatibility risk before R0-07 evidence). Q-26: a legacy migrator (reinterprets unverified state from the C# app). Q-24: timed or automatic rearm (rehides without fresh user intent).
+
+Costs and limitations: a custom tray wrapper means Drape owns its unsafe code, window procedure and Explorer-restart handling. Legacy users may need a manual restore once. The MVP looks plainer without blur. Q-25 keeps the core feature disabled until someone runs the VM matrix.
+

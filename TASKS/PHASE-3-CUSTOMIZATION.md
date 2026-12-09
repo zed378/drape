@@ -53,6 +53,8 @@ Double-click on the title rolls up/unrolls. Options: auto-rollup, and unroll on 
 
 **Why:** Style is the feature users notice first; it must degrade gracefully where blur is not available.
 
+> Q-19 (owner, 2026-12-09, [ADR-034](../MEMORY/DECISIONS.md)): the MVP ships translucent colour without blur; the blur option in this card is post-MVP.
+
 The `Style` model and a per-Drape settings UI plus a global default, with live preview. Blur goes through `BlurEffect` (from R0-07); whether blur may be used is decided by `PlatformCapabilities`, never by an OS version check.
 
 **Definition of Done**
