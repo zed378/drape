@@ -82,8 +82,8 @@ impl GuardServer {
         let mut armed = false;
         let mut deadline = clock.now_ms().saturating_add(self.heartbeat_timeout_ms);
         for _ in 0..self.max_iterations {
-            let now = clock.now_ms();
-            if armed && owner.owner_exited(deadline.saturating_sub(now)) {
+            // Receive owns the deadline wait; a live process must not delay IPC.
+            if armed && owner.owner_exited(0) {
                 return self.restore_exit(restorer, true);
             }
             let outcome = transport.recv(deadline);
