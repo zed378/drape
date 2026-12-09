@@ -228,10 +228,10 @@ mod native {
         pub fn accept(self) -> io::Result<GuardPipeConnection> {
             // SAFETY: exclusively borrows this live server handle for synchronous
             // connection; no OVERLAPPED storage or native callback is involved.
-            if let Err(error) = unsafe { ConnectNamedPipe(self.connection.handle.0, None) } {
-                if error.code() != ERROR_PIPE_CONNECTED.to_hresult() {
-                    return Err(native_error(error));
-                }
+            if let Err(error) = unsafe { ConnectNamedPipe(self.connection.handle.0, None) }
+                && error.code() != ERROR_PIPE_CONNECTED.to_hresult()
+            {
+                return Err(native_error(error));
             }
             Ok(self.connection)
         }
