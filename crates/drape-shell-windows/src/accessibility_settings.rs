@@ -35,6 +35,20 @@ pub trait HighContrastReader {
     fn read_high_contrast(&self) -> Result<HighContrastSettings, Self::Error>;
 }
 
+/// Read neutral preferences, discarding the shell snapshot's scheme name.
+///
+/// # Errors
+/// Returns the reader's error unchanged if the query fails.
+pub fn read_accessibility_preferences<R: HighContrastReader + ?Sized>(
+    reader: &R,
+) -> Result<drape_core::AccessibilityPreferences, R::Error> {
+    reader
+        .read_high_contrast()
+        .map(|settings| drape_core::AccessibilityPreferences {
+            high_contrast: settings.high_contrast_on,
+        })
+}
+
 #[cfg(any(windows, test))]
 struct RawHighContrast<'a> {
     flags: u32,
@@ -126,6 +140,62 @@ mod native {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    struct FakePreferencesReader(Result<HighContrastSettings, &'static str>);
+
+    impl HighContrastReader for FakePreferencesReader {
+        type Error = &'static str;
+
+        fn read_high_contrast(&self) -> Result<HighContrastSettings, Self::Error> {
+            self.0.clone()
+        }
+    }
+
+    #[test]
+    fn high_contrast_reader_maps_to_neutral_preferences_without_scheme_name() {
+        for enabled in [false, true] {
+            for scheme_name in [None, Some("Synthetic private scheme".into())] {
+                let reader = FakePreferencesReader(Ok(HighContrastSettings {
+                    high_contrast_on: enabled,
+                    scheme_name,
+                }));
+                let preferences = read_accessibility_preferences(&reader).unwrap();
+                let drape_core::AccessibilityPreferences { high_contrast } = preferences;
+                assert_eq!(high_contrast, enabled);
+                assert!(!format!("{preferences:?}").contains("Synthetic private scheme"));
+            }
+        }
+    }
+
+    #[test]
+    fn high_contrast_reader_preserves_query_failure() {
+        let reader = FakePreferencesReader(Err("synthetic query failure"));
+        assert_eq!(
+            read_accessibility_preferences(&reader),
+            Err("synthetic query failure")
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_capabilities_report_high_contrast_query_only_with_reader() {
+        fn assert_reader_exists(_: &impl HighContrastReader) {}
+        assert_reader_exists(&WindowsHighContrastReader);
+        let expected = drape_core::PlatformCapabilities {
+            high_contrast_query: true,
+            ..Default::default()
+        };
+        assert_eq!(crate::capabilities(), expected);
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn non_windows_capabilities_do_not_report_high_contrast_query() {
+        assert_eq!(
+            crate::capabilities(),
+            drape_core::PlatformCapabilities::default()
+        );
+    }
 
     #[test]
     fn high_contrast_flag_maps_to_neutral_setting() {

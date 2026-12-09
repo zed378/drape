@@ -14,7 +14,7 @@ use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::ffi::{OsStr, OsString};
 
-/// Explicit capability data for tests; the default keeps every feature disabled.
+/// Explicit capability data, including high-contrast queries; the default disables every feature.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct FakePlatformCapabilities(PlatformCapabilities);
 

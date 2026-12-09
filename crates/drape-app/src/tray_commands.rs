@@ -5,6 +5,7 @@
 pub(crate) enum AppCommand {
     OpenSettings,
     RestoreDesktopIcons,
+    RequestRearm,
     Quit,
 }
 
@@ -20,7 +21,7 @@ pub(crate) enum Admission {
 }
 
 /// Serialized App-owned state; enqueue never calls UI or recovery effects.
-/// Raw IDs are App-local: 1 = settings, 2 = restore, 3 = quit.
+/// Raw IDs are App-local: 1 = settings, 2 = restore, 3 = quit, 4 = rearm request.
 /// Accepted delivery IDs remain reserved until a strictly newer generation.
 pub(crate) struct TrayCommandRouter<const PENDING: usize, const DELIVERIES: usize> {
     generation: u64,
@@ -63,6 +64,7 @@ impl<const PENDING: usize, const DELIVERIES: usize> TrayCommandRouter<PENDING, D
             1 => AppCommand::OpenSettings,
             2 => AppCommand::RestoreDesktopIcons,
             3 => AppCommand::Quit,
+            4 => AppCommand::RequestRearm,
             _ => return Admission::UnknownCommand,
         };
         if self.accepted[..self.accepted_len].contains(&delivery_id) {
@@ -124,6 +126,16 @@ mod tests {
     use super::*;
 
     #[test]
+    fn tray_rearm_command_routes_to_request_rearm() {
+        let mut router = TrayCommandRouter::<1, 2>::new(7);
+        assert_eq!(router.enqueue(7, 10, 4), Admission::Queued);
+        let mut delivered = Vec::new();
+        router.drain_on_app_event_loop(|command| delivered.push(command));
+        assert_eq!(delivered, [AppCommand::RequestRearm]);
+        assert_eq!(router.enqueue(7, 10, 4), Admission::Duplicate);
+    }
+
+    #[test]
     fn tray_command_is_delivered_once_on_app_event_loop() {
         let mut router = TrayCommandRouter::<2, 8>::new(7);
         let mut delivered = Vec::new();
@@ -156,7 +168,7 @@ mod tests {
     #[test]
     fn unknown_tray_command_fails_closed() {
         let mut router = TrayCommandRouter::<1, 1>::new(7);
-        for command_id in [0, 4, u32::MAX] {
+        for command_id in [0, 5, u32::MAX] {
             assert_eq!(router.enqueue(7, 1, command_id), Admission::UnknownCommand);
         }
         router.drain_on_app_event_loop(|_| panic!("unknown command delivered"));
