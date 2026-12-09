@@ -1,4 +1,5 @@
 //! Deliberately cannot announce readiness until the R0-05 protocol exists.
+//! Native wiring lands with process_identity and guard_pipe; this entry point still refuses startup.
 #![forbid(unsafe_code)]
 
 mod guard_loop;

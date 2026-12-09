@@ -1,0 +1,45 @@
+export struct ItemCell {
+    label: string,
+    selected: bool,
+    focused: bool,
+}
+
+export component ItemGridView inherits FocusScope {
+    in property <[ItemCell]> cells;
+    in property <length> cell-width: 80px;
+    in property <length> cell-height: 80px;
+    in property <length> cell-spacing: 12px;
+    in property <int> columns: 4;
+    in property <color> panel-foreground;
+    callback key-command(string);
+
+    key-pressed(event) => {
+        if (event.text == "Left" || event.text == "Right" || event.text == "Up" || event.text == "Down" ||
+            event.text == "Home" || event.text == "End" || event.text == "PageUp" || event.text == "PageDown" ||
+            event.text == "Enter" || event.text == "Delete" || event.text == "Space") {
+            root.key-command(event.text);
+            accept
+        }
+        reject
+    }
+
+    Rectangle {
+        for cell[index] in root.cells: Rectangle {
+            x: Math.mod(index, root.columns) * (root.cell-width + root.cell-spacing);
+            y: Math.floor(index / root.columns) * (root.cell-height + root.cell-spacing);
+            width: root.cell-width;
+            height: root.cell-height;
+            background: cell.selected ? #334a78 : transparent;
+            border-color: cell.focused ? root.panel-foreground : transparent;
+            border-width: cell.focused ? 2px : 0px;
+            accessible-role: list-item;
+            accessible-label: cell.label;
+            Text {
+                text: cell.label;
+                color: root.panel-foreground;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+    }
+}
