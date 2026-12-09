@@ -13,7 +13,7 @@ pub(crate) trait Effects {
     fn restore_desktop(&mut self) -> Result<(), ()>;
     fn native_icon_visibility(&self) -> bool;
     fn flush_config(&mut self) -> Result<(), FlushFailure>;
-    fn flush_log(&mut self) -> Result<(), FlushFailure>;
+    fn flush_log<const N: usize>(&mut self, logs: &mut LogQueue<N>) -> Result<(), FlushFailure>;
     fn log_overflow(&mut self);
 }
 
@@ -120,7 +120,7 @@ fn dispatch<E: Effects, const N: usize>(
                 );
             }
             Effect::FlushLog => {
-                let result = effects.flush_log();
+                let result = effects.flush_log(logs);
                 dispatch(lifecycle, Event::LogFlushed(result), effects, logs, state);
             }
             Effect::Exit(code) => {
@@ -240,7 +240,10 @@ mod tests {
             }
         }
 
-        fn flush_log(&mut self) -> Result<(), FlushFailure> {
+        fn flush_log<const N: usize>(
+            &mut self,
+            _logs: &mut LogQueue<N>,
+        ) -> Result<(), FlushFailure> {
             self.calls.push(Call::Log);
             if self.flush_failed {
                 Err(FlushFailure)

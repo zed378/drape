@@ -6,6 +6,7 @@ use std::process::ExitCode;
 mod composition;
 mod lifecycle;
 mod rearm_consent;
+mod runtime;
 mod tray_commands;
 mod window_generation;
 
@@ -89,8 +90,8 @@ impl composition::Effects for AppEffects {
     }
 
     fn run_ui(&mut self) -> Result<(), ()> {
-        drape_ui::run().map_err(|error| {
-            eprintln!("Drape UI could not start: {error}");
+        runtime::run_ui().map_err(|_| {
+            eprintln!("Drape UI could not start");
         })
     }
 
@@ -110,8 +111,23 @@ impl composition::Effects for AppEffects {
         Ok(())
     }
 
-    fn flush_log(&mut self) -> Result<(), lifecycle::FlushFailure> {
-        // TODO(R1-05): persist the bounded redacted lifecycle queue to the rolling sink.
+    fn flush_log<const N: usize>(
+        &mut self,
+        logs: &mut drape_infrastructure::logging::LogQueue<N>,
+    ) -> Result<(), lifecycle::FlushFailure> {
+        let Ok(store) = runtime::DirectoryStore::open() else {
+            eprintln!("Drape log store unavailable; retaining only the bounded queue");
+            return Err(lifecycle::FlushFailure);
+        };
+        let mut sink = Some(drape_infrastructure::logging_sink::LogSink::new(store));
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|duration| duration.as_secs())
+            .unwrap_or(0);
+        let report = runtime::flush_queue(&mut sink, logs, now);
+        if report.failed > 0 {
+            eprintln!("Drape log flush reported {} failure(s)", report.failed);
+        }
         Ok(())
     }
 
