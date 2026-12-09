@@ -4,6 +4,7 @@
 use std::process::ExitCode;
 
 mod lifecycle;
+mod rearm_consent;
 mod tray_commands;
 mod window_generation;
 
