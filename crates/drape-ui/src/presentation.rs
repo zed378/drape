@@ -65,7 +65,8 @@ impl UiHandle {
     /// Schedules `task` on the UI event loop. Call only from the UI thread,
     /// for example from a native window procedure that runs inside that loop.
     pub fn defer(&self, task: impl FnOnce() + 'static) {
-        slint::Timer::single_shot(std::time::Duration::ZERO, task);
+        // A zero delay (`Duration::default()`) runs on the next loop iteration.
+        slint::Timer::single_shot(Default::default(), task);
     }
 
     /// Posts `task` from any thread; returns false once the loop has ended.
