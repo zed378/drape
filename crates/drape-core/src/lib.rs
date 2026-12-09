@@ -16,6 +16,14 @@ pub struct PlatformCapabilities {
     pub global_mouse_hook: bool,
     pub blur: bool,
     pub global_hotkeys: bool,
+    /// Whether an adapter can query high contrast without changing settings.
+    pub high_contrast_query: bool,
+}
+
+/// Accessibility preferences without platform-specific scheme names.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct AccessibilityPreferences {
+    pub high_contrast: bool,
 }
 
 /// Signed milliseconds since the Unix epoch, supplied by an external adapter.
@@ -32,6 +40,11 @@ pub trait Clock {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn capabilities_default_has_no_high_contrast_query() {
+        assert!(!PlatformCapabilities::default().high_contrast_query);
+    }
 
     #[test]
     fn unverified_platform_has_no_enabled_capabilities() {

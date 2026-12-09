@@ -1,8 +1,11 @@
 //! Windows adapter boundary. Native mutations remain disabled until the safety spike.
 
-/// Only experimentally verified support may be reported by this adapter.
+/// Reports the Windows read-only high-contrast reader; unverified features stay disabled.
 pub fn capabilities() -> drape_core::PlatformCapabilities {
-    drape_core::PlatformCapabilities::default()
+    drape_core::PlatformCapabilities {
+        high_contrast_query: cfg!(windows),
+        ..Default::default()
+    }
 }
 
 pub mod accessibility_settings;
