@@ -14,7 +14,9 @@ pub mod guard_ipc;
 pub mod guard_pipe;
 pub mod icon_pixels;
 pub mod icons;
+pub mod log_directory;
 pub mod ole_registration;
+pub mod process_identity;
 pub mod single_instance;
 pub mod tray;
 

@@ -9,5 +9,6 @@ mod generated {
 
 pub mod drape_chooser;
 pub mod item_grid;
+pub mod item_grid_view;
 mod presentation;
-pub use presentation::{RunOptions, run, run_with};
+pub use presentation::{RunOptions, UiHandle, run, run_with, run_with_started};
