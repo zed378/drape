@@ -38,6 +38,15 @@ Current continuation: R0-06 adds a bounded STA icon worker that intentionally re
 
 ## Next work
 
+Codex round e40 (2026-12-09): the owner answered Q-19..Q-26 on decision cards
+(ADR-034) and asked to continue with parallel Codex agents, max 20 actions each.
+Seven disjoint scopes: R0-09 App composition wiring and Shell_NotifyIconW tray
+wrapper; R0-07 high-contrast capability; R0-05 recovery record v1 validation,
+Guard IPC frame codec, rearm consent tokens and a VM-only spike harness with
+runbook. 425 workspace tests pass. Production icon hiding stays disabled until
+the owner runs the VM spike (Q-25). See the
+[e40 record](../MEMORY/records/2026-12-09-e40-codex-round5.md).
+
 Codex round e30 (2026-12-09): the owner accepted the R0-07 and R0-09 draft
 specs ("Mulai saja, saya percaya spec nya") and asked to start native work;
 the 10-agent instruction again overrides the WIP limit for this round. Nine

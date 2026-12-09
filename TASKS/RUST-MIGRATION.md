@@ -58,7 +58,7 @@ Acceptance: strategies A/B/C tested with actual Slint windows and the public API
 
 | Field | Value |
 |---|---|
-| Status | WIP, `recovery_d1` (core-engineer; current bounded continuation), 2026-11-30; zero-owner snapshot validation source-reviewed and d04/d05 QA passed (319 workspace tests, 95.65% Core lines); full draft-6/code acceptance and native evidence remain required |
+| Status | WIP, Codex e40 2026-12-09 added recovery record v1 validation/classification, Guard IPC frame codec and rearm consent tokens (pure, fakes only) and a VM-only spike harness ([record](../MEMORY/records/2026-12-09-e40-codex-round5.md)); production hiding stays disabled (Q-25). Earlier: `recovery_d1` (core-engineer; current bounded continuation), 2026-11-30; zero-owner snapshot validation source-reviewed and d04/d05 QA passed (319 workspace tests, 95.65% Core lines); full draft-6/code acceptance and native evidence remain required |
 | Priority / role | P0 / shell-engineer-windows (native task owner); core-engineer implements the bounded pure Core prototype under ADR-033 |
 | Depends on | R0-02 |
 | Spec refs | PLATFORM/00 section 3; ARCHITECTURE/00,03; SECURITY/00 |
@@ -84,7 +84,7 @@ Acceptance: Known Folder Desktop + Public Desktop; 500 mixed items enumerated wi
 
 | Field | Value |
 |---|---|
-| Status | WIP (partial) — ui-engineer / shell-engineer-windows (Codex e30), 2026-12-09; pure drop validation, window-generation guard, Drape chooser model, high-contrast reader and OLE registration RAII with fakes ([record](../MEMORY/records/2026-12-09-e30-codex-round4.md)); interactive renderer/UIA/OLE/blur matrix not run |
+| Status | WIP (partial) — ui-engineer / shell-engineer-windows (Codex e30/e40), 2026-12-09; e40 adds high-contrast capability and neutral preferences; pure drop validation, window-generation guard, Drape chooser model, high-contrast reader and OLE registration RAII with fakes ([record](../MEMORY/records/2026-12-09-e30-codex-round4.md)); interactive renderer/UIA/OLE/blur matrix not run |
 | Priority / role | P0 / ui-engineer, handoff to shell-engineer-windows for native adapters |
 | Depends on | R0-02, R0-04 |
 | Spec refs | ARCHITECTURE/01,03; PLATFORM/00 sections 6,9; UI-UX/00; TESTING/00 |
@@ -110,7 +110,7 @@ Acceptance: dedicated message loop, preallocated bounded non-blocking event queu
 
 | Field | Value |
 |---|---|
-| Status | WIP (partial) — ui-engineer / shell-engineer-windows (Codex e30), 2026-12-09; pure lifecycle coordinator, tray command router, redacted logging/retention and single-instance mutex owner ([record](../MEMORY/records/2026-12-09-e30-codex-round4.md)); not wired into main; tray API, Guard and resource measurements not run |
+| Status | WIP (partial) — ui-engineer / shell-engineer-windows (Codex e30/e40), 2026-12-09; e40 wires lifecycle, single instance and redacted log queue into `main` and adds the Shell_NotifyIconW tray wrapper (not yet registered at runtime); pure lifecycle coordinator, tray command router, redacted logging/retention and single-instance mutex owner ([record](../MEMORY/records/2026-12-09-e30-codex-round4.md)); not wired into main; tray API, Guard and resource measurements not run |
 | Priority / role | P1 / ui-engineer (app), shell handoff for native lifecycle |
 | Depends on | R0-02, R0-05, R0-07 |
 | Spec refs | ARCHITECTURE/00,01,03; DEVOPS/00; TESTING/00 |

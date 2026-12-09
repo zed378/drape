@@ -8,6 +8,13 @@ Format loosely follows Keep a Changelog. Dates are absolute. There is no release
 
 ## Unreleased
 
+### 2026-12-09 - Owner decisions Q-19..Q-26 and round 5 slices ([record](./records/2026-12-09-e40-codex-round5.md))
+
+- **Decided:** ADR-034 records the owner answers to Q-19..Q-26 (translucent MVP, <100 MB until measured, own tray wrapper, Velopack via P5-03, tabs/portals mapping, explicit rearm consent, VM spike before hiding, recovery record v1 with read-only legacy records).
+- **Added:** App composition root wiring lifecycle, single-instance mutex and a bounded redacted log queue; Shell_NotifyIconW tray wrapper; high-contrast capability; recovery record v1 validation; Guard IPC frame codec; rearm consent tokens; VM-only spike harness and runbook under `spikes/r0-05-icon-recovery`.
+- **Changed:** windows crate feature Win32_System_LibraryLoader; Cargo.lock unchanged (spike has its own lockfile).
+- **Pending:** runtime tray registration, log file sink (R1-05), Guard transport, VM spike measurements, interactive Windows evidence.
+
 ### 2026-12-09 - R0-07 and R0-09 first implementation slices ([record](./records/2026-12-09-e30-codex-round4.md))
 
 - **Added:** R0-09 lifecycle coordinator (restore before config/log flush), typed tray command router, redacted log events with 14-day retention planner and bounded queue, session-scoped single-instance mutex owner.

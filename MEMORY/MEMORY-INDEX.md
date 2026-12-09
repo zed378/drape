@@ -10,6 +10,14 @@ Current status is in [`../TASKS/PROGRESS.md`](../TASKS/PROGRESS.md), not here.
 
 | Date | Task | Record | Hook |
 |---|---|---|---|
+| 2026-12-09 | R0-05 / R0-07 / R0-09 | [Codex round 5](./records/2026-12-09-e40-codex-round5.md) | Owner answers Q-19..Q-26 (ADR-034); 7 agents; 425 workspace tests pass; hiding still disabled. |
+| 2026-12-09 | R0-09 | [App composition wiring](./records/2026-12-09-R0-09-app-wiring.md) | Round 5 slice; fakes only, native behaviour untested. |
+| 2026-12-09 | R0-09 | [Tray wrapper](./records/2026-12-09-R0-09-tray-wrapper.md) | Round 5 slice; fakes only, no real tray registered. |
+| 2026-12-09 | R0-07 | [High-contrast capability](./records/2026-12-09-R0-07-capabilities.md) | Round 5 slice; fakes only. |
+| 2026-12-09 | R0-05 | [Recovery record v1](./records/2026-12-09-R0-05-recovery-record.md) | Round 5 slice; pure Core validation. |
+| 2026-12-09 | R0-05 | [Guard IPC codec](./records/2026-12-09-R0-05-guard-ipc.md) | Round 5 slice; portable codec, no transport. |
+| 2026-12-09 | R0-05 | [Rearm consent](./records/2026-12-09-R0-05-rearm-consent.md) | Round 5 slice; pure App tokens (Q-24). |
+| 2026-12-09 | R0-05 | [VM spike harness](./records/2026-12-09-R0-05-vm-spike.md) | Built and unit-tested only; owner runs it in a VM (Q-25). |
 | 2026-12-09 | R0-07 / R0-09 | [Codex round 4](./records/2026-12-09-e30-codex-round4.md) | Owner-accepted specs; 9 agents, 57 tests, Win32_Security feature fix; 379 workspace tests pass. |
 | 2026-12-09 | R0-07 | [Drop payload validation](./records/2026-12-09-R0-07-drop-payload.md) | Round 4 slice; fakes only, native behaviour untested. |
 | 2026-12-09 | R0-07 | [OLE registration RAII](./records/2026-12-09-R0-07-ole-registration.md) | Round 4 slice; fakes only, native behaviour untested. |
