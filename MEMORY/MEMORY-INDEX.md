@@ -10,6 +10,15 @@ Current status is in [`../TASKS/PROGRESS.md`](../TASKS/PROGRESS.md), not here.
 
 | Date | Task | Record | Hook |
 |---|---|---|---|
+| 2026-12-09 | R0-05 / R0-07 / R0-09 / R1-04 / R1-05 | [Codex round 6](./records/2026-12-09-e50-codex-round6.md) | 8 agents; 481 workspace tests pass; nothing new wired into runtime; hiding still disabled. |
+| 2026-12-09 | R0-05 | [state.json adapter](./records/2026-12-09-R0-05-record-json.md) | Round 6 slice; strict bounded parse, canonical v1 output. |
+| 2026-12-09 | R0-05 | [Guard named pipe](./records/2026-12-09-R0-05-guard-pipe.md) | Round 6 slice; one in-process pipe test, no Guard process wiring. |
+| 2026-12-09 | R0-05 | [Guard state machine](./records/2026-12-09-R0-05-guard-loop.md) | Round 6 slice; pure, transport-free. |
+| 2026-12-09 | R0-07 | [UI themes](./records/2026-12-09-R0-07-ui-theme.md) | Round 6 slice; no interactive rendering check. |
+| 2026-12-09 | R0-09 | [Tray menu and waker](./records/2026-12-09-R0-09-tray-menu.md) | Round 6 slice; fakes only, no real menu shown. |
+| 2026-12-09 | R1-04 | [Item grid model](./records/2026-12-09-R1-04-item-grid.md) | Round 6 slice; pure model, no Slint view yet. |
+| 2026-12-09 | R1-05 | [Save debouncer](./records/2026-12-09-R1-05-save-debounce.md) | Round 6 slice; pure Core. |
+| 2026-12-09 | R1-05 | [Rolling log sink](./records/2026-12-09-R1-05-log-sink.md) | Round 6 slice; fake store; orchestrator added LogDate::file_name. |
 | 2026-12-09 | R0-05 / R0-07 / R0-09 | [Codex round 5](./records/2026-12-09-e40-codex-round5.md) | Owner answers Q-19..Q-26 (ADR-034); 7 agents; 425 workspace tests pass; hiding still disabled. |
 | 2026-12-09 | R0-09 | [App composition wiring](./records/2026-12-09-R0-09-app-wiring.md) | Round 5 slice; fakes only, native behaviour untested. |
 | 2026-12-09 | R0-09 | [Tray wrapper](./records/2026-12-09-R0-09-tray-wrapper.md) | Round 5 slice; fakes only, no real tray registered. |

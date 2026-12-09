@@ -38,6 +38,15 @@ Current continuation: R0-06 adds a bounded STA icon worker that intentionally re
 
 ## Next work
 
+Codex round e50 (2026-12-09): continuation under the same owner instruction
+(parallel local Codex, max 20 actions each, direct merge to main). Eight
+disjoint scopes: R0-05 state.json parser/serializer, Guard named pipe transport
+and Guard state machine; R0-07 UI themes; R0-09 tray context menu and waker;
+R1-04 item grid model; R1-05 save debouncer and rolling log sink. 481 workspace
+tests pass. Not yet wired: tray at runtime, Guard transport into the Guard
+process, log sink and debouncer into App. Production hiding stays disabled
+(Q-25). See the [e50 record](../MEMORY/records/2026-12-09-e50-codex-round6.md).
+
 Codex round e40 (2026-12-09): the owner answered Q-19..Q-26 on decision cards
 (ADR-034) and asked to continue with parallel Codex agents, max 20 actions each.
 Seven disjoint scopes: R0-09 App composition wiring and Shell_NotifyIconW tray

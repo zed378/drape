@@ -8,6 +8,12 @@ Format loosely follows Keep a Changelog. Dates are absolute. There is no release
 
 ## Unreleased
 
+### 2026-12-09 - Round 6 slices ([record](./records/2026-12-09-e50-codex-round6.md))
+
+- **Added:** strict bounded `state.json` parse and canonical v1 serialization; owner-only Guard named pipe transport with bounded framing; pure Guard arm/heartbeat/restore state machine; translucent and high-contrast UI themes with `run_with`; tray context menu and event-loop waker; item grid model; save debouncer; rolling log sink over a store port.
+- **Changed:** windows crate features Win32_Security_Authorization, Win32_System_IO, Win32_System_Pipes; `LogDate::file_name`; Cargo.lock unchanged.
+- **Pending:** runtime wiring of tray, Guard transport, log sink and debouncer; Windows interactive evidence; VM spike (Q-25).
+
 ### 2026-12-09 - Owner decisions Q-19..Q-26 and round 5 slices ([record](./records/2026-12-09-e40-codex-round5.md))
 
 - **Decided:** ADR-034 records the owner answers to Q-19..Q-26 (translucent MVP, <100 MB until measured, own tray wrapper, Velopack via P5-03, tabs/portals mapping, explicit rearm consent, VM spike before hiding, recovery record v1 with read-only legacy records).
