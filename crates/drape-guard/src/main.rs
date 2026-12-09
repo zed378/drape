@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 mod guard_loop;
+mod guard_native;
 mod guard_server;
 
 fn main() -> std::process::ExitCode {
