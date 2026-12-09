@@ -6,6 +6,141 @@ const MAX_TOOLTIP_UNITS: usize = 127;
 pub const ICON_ID: usize = 1;
 pub const CALLBACK_MESSAGE: usize = 0x8031;
 pub const COMMAND_MESSAGE: usize = 0x0111;
+pub const MAX_MENU_ITEMS: usize = 32;
+#[cfg(any(windows, test))]
+const CALLBACK_CAPACITY: usize = 64;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TrayLabelError {
+    Empty,
+    TooLong,
+    InteriorNul,
+}
+
+/// App-supplied text, bounded to 64 UTF-16 units excluding the terminator.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TrayLabel(String);
+
+impl TrayLabel {
+    pub fn new(label: impl Into<String>) -> Result<Self, TrayLabelError> {
+        let label = label.into();
+        if label.is_empty() {
+            return Err(TrayLabelError::Empty);
+        }
+        if label.contains('\0') {
+            return Err(TrayLabelError::InteriorNul);
+        }
+        if label.encode_utf16().count() > 64 {
+            return Err(TrayLabelError::TooLong);
+        }
+        Ok(Self(label))
+    }
+
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TrayMenuItem {
+    pub raw_id: u16,
+    pub label: TrayLabel,
+    pub enabled: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TrayMenuError {
+    ZeroId,
+    DuplicateId,
+    TooManyItems,
+}
+
+/// Ordered, immutable menu inventory. IDs have no Shell-owned meaning.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct TrayMenu(Vec<TrayMenuItem>);
+
+impl TrayMenu {
+    pub fn new(items: impl IntoIterator<Item = TrayMenuItem>) -> Result<Self, TrayMenuError> {
+        let mut menu = Vec::<TrayMenuItem>::new();
+        for item in items {
+            if menu.len() == MAX_MENU_ITEMS {
+                return Err(TrayMenuError::TooManyItems);
+            }
+            if item.raw_id == 0 {
+                return Err(TrayMenuError::ZeroId);
+            }
+            if menu.iter().any(|existing| existing.raw_id == item.raw_id) {
+                return Err(TrayMenuError::DuplicateId);
+            }
+            menu.push(item);
+        }
+        Ok(Self(menu))
+    }
+
+    pub fn items(&self) -> &[TrayMenuItem] {
+        &self.0
+    }
+
+    pub fn selected_event(&self, raw_id: u32) -> TrayEvent {
+        self.0
+            .iter()
+            .find(|item| item.enabled && u32::from(item.raw_id) == raw_id)
+            .map_or(TrayEvent::Ignored, |item| TrayEvent::Command(item.raw_id))
+    }
+}
+
+#[cfg(any(windows, test))]
+struct TrayEvents {
+    menu: std::cell::RefCell<TrayMenu>,
+    sender: std::sync::mpsc::SyncSender<TrayEvent>,
+    waker: Box<dyn Fn()>,
+    active: std::cell::Cell<bool>,
+    waking: std::cell::Cell<bool>,
+    pending_wakes: std::cell::Cell<usize>,
+}
+
+#[cfg(any(windows, test))]
+impl TrayEvents {
+    fn new(menu: TrayMenu, waker: Box<dyn Fn()>) -> (Self, std::sync::mpsc::Receiver<TrayEvent>) {
+        let (sender, receiver) = std::sync::mpsc::sync_channel(CALLBACK_CAPACITY);
+        (
+            Self {
+                menu: std::cell::RefCell::new(menu),
+                sender,
+                waker,
+                active: std::cell::Cell::new(true),
+                waking: std::cell::Cell::new(false),
+                pending_wakes: std::cell::Cell::new(0),
+            },
+            receiver,
+        )
+    }
+
+    fn enqueue(&self, event: TrayEvent) -> bool {
+        if !self.active.get() || event == TrayEvent::Ignored {
+            return false;
+        }
+        if let TrayEvent::Command(id) = event
+            && self.menu.borrow().selected_event(u32::from(id)) != event
+        {
+            return false;
+        }
+        if self.sender.try_send(event).is_err() {
+            return false;
+        }
+        self.pending_wakes.set(self.pending_wakes.get() + 1);
+        if self.waking.replace(true) {
+            return true;
+        }
+        // No menu or queue borrow survives the callback, which may pump messages.
+        while self.pending_wakes.get() != 0 && self.active.get() {
+            self.pending_wakes.set(self.pending_wakes.get() - 1);
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| (self.waker)()));
+        }
+        self.waking.set(false);
+        true
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TooltipError {
@@ -51,7 +186,7 @@ impl TrayEvent {
             return Self::TaskbarRecreated;
         }
         if message == COMMAND_MESSAGE {
-            if lparam == 0 && (1..=4).contains(&wparam) {
+            if lparam == 0 && (1..=u16::MAX as usize).contains(&wparam) {
                 return Self::Command(wparam as u16);
             }
             return Self::Ignored;
@@ -201,18 +336,21 @@ pub use native::WindowsTray;
 #[cfg(windows)]
 #[allow(unsafe_code)]
 mod native {
-    use super::{ICON_ID, TrayApi, TrayEvent, TrayIconSpec, TrayRegistration};
+    use super::{
+        ICON_ID, TrayApi, TrayEvent, TrayEvents, TrayIconSpec, TrayMenu, TrayRegistration,
+    };
     use std::{
+        cell::Cell,
         ffi::c_void,
         marker::PhantomData,
         mem::size_of,
         panic::{AssertUnwindSafe, catch_unwind},
         rc::Rc,
-        sync::mpsc::{Receiver, SyncSender, sync_channel},
+        sync::mpsc::Receiver,
     };
     use windows::{
         Win32::{
-            Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, WPARAM},
+            Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, WPARAM},
             System::LibraryLoader::GetModuleHandleW,
             UI::{
                 Shell::{
@@ -220,23 +358,85 @@ mod native {
                     NOTIFYICONDATAW, Shell_NotifyIconW,
                 },
                 WindowsAndMessaging::{
-                    CREATESTRUCTW, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA,
-                    GetWindowLongPtrW, HWND_MESSAGE, IDI_APPLICATION, LoadIconW, RegisterClassExW,
-                    RegisterWindowMessageW, SetWindowLongPtrW, UnregisterClassW, WM_NCCREATE,
-                    WM_NCDESTROY, WNDCLASSEXW, WS_POPUP,
+                    AppendMenuW, CREATESTRUCTW, CreatePopupMenu, CreateWindowExW, DefWindowProcW,
+                    DestroyMenu, DestroyWindow, GWLP_USERDATA, GetCursorPos, GetWindowLongPtrW,
+                    HMENU, HWND_MESSAGE, IDI_APPLICATION, LoadIconW, MF_GRAYED, MF_STRING,
+                    PostMessageW, RegisterClassExW, RegisterWindowMessageW, SetForegroundWindow,
+                    SetWindowLongPtrW, TPM_NONOTIFY, TPM_RETURNCMD, TPM_RIGHTBUTTON,
+                    TrackPopupMenuEx, UnregisterClassW, WM_NCCREATE, WM_NCDESTROY, WM_NULL,
+                    WNDCLASSEXW, WS_POPUP,
                 },
             },
         },
         core::{Error, PCWSTR, w},
     };
 
-    const CALLBACK_CAPACITY: usize = 64;
     const WINDOW_CLASS: PCWSTR = w!("Drape.Tray.Callback.v1");
     const WM_APP_CALLBACK: u32 = 0x8000 + 0x31;
 
     struct WindowData {
-        sender: SyncSender<TrayEvent>,
+        events: Rc<TrayEvents>,
+        menu_open: Rc<Cell<bool>>,
         taskbar_message: u32,
+    }
+
+    struct PopupMenu(HMENU);
+    impl Drop for PopupMenu {
+        fn drop(&mut self) {
+            // SAFETY: this thread uniquely owns the menu returned by CreatePopupMenu.
+            let _ = unsafe { DestroyMenu(self.0) };
+        }
+    }
+
+    struct MenuOpen<'a>(&'a Cell<bool>);
+    impl Drop for MenuOpen<'_> {
+        fn drop(&mut self) {
+            self.0.set(false);
+        }
+    }
+
+    fn show_menu(hwnd: HWND, menu: &TrayMenu) -> windows::core::Result<u32> {
+        // SAFETY: creates a process-local menu on its owning window thread.
+        let popup = PopupMenu(unsafe { CreatePopupMenu()? });
+        for item in menu.items() {
+            let label: Vec<u16> = item.label.as_str().encode_utf16().chain(Some(0)).collect();
+            let flags = if item.enabled {
+                MF_STRING
+            } else {
+                MF_STRING | MF_GRAYED
+            };
+            // SAFETY: popup is uniquely owned here; AppendMenuW copies the live terminated label.
+            unsafe {
+                AppendMenuW(
+                    popup.0,
+                    flags,
+                    usize::from(item.raw_id),
+                    PCWSTR(label.as_ptr()),
+                )?
+            };
+        }
+        let mut point = POINT::default();
+        // SAFETY: point is a writable stack value for this synchronous call.
+        unsafe { GetCursorPos(&mut point)? };
+        // SAFETY: hwnd is the hidden top-level tray owner on the current thread.
+        if !unsafe { SetForegroundWindow(hwnd) }.as_bool() {
+            return Ok(0);
+        }
+        // SAFETY: menu and owning window remain on this thread for the modal call;
+        // no borrowed WindowData or RefCell guard survives message dispatch.
+        let selected = unsafe {
+            TrackPopupMenuEx(
+                popup.0,
+                (TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON).0,
+                point.x,
+                point.y,
+                hwnd,
+                None,
+            )
+        };
+        // SAFETY: posts no pointer payload; WM_NULL completes the notification-area menu pattern.
+        unsafe { PostMessageW(Some(hwnd), WM_NULL, WPARAM(0), LPARAM(0))? };
+        Ok(selected.0 as u32)
     }
 
     unsafe extern "system" fn window_proc(
@@ -245,6 +445,8 @@ mod native {
         wparam: WPARAM,
         lparam: LPARAM,
     ) -> LRESULT {
+        // SAFETY: Windows invokes this procedure on the window's owning thread;
+        // the inner routine validates stored pointers before dereferencing them.
         catch_unwind(AssertUnwindSafe(|| unsafe {
             window_proc_inner(hwnd, message, wparam, lparam)
         }))
@@ -275,12 +477,26 @@ mod native {
             // SAFETY: clears the pointer before its WindowOwner drops the Box.
             unsafe { SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0) };
         } else {
-            // SAFETY: WindowOwner keeps the Box alive until WM_NCDESTROY completes.
-            let data = unsafe { &*data_ptr };
-            let event =
-                TrayEvent::decode(message as usize, wparam.0, lparam.0, data.taskbar_message);
-            if event != TrayEvent::Ignored {
-                let _ = data.sender.try_send(event);
+            // SAFETY: the Box is live here. Clone ownership before any reentrant native call or waker.
+            let (events, menu_open, taskbar_message) = {
+                let data = unsafe { &*data_ptr };
+                (
+                    data.events.clone(),
+                    data.menu_open.clone(),
+                    data.taskbar_message,
+                )
+            };
+            let event = TrayEvent::decode(message as usize, wparam.0, lparam.0, taskbar_message);
+            if event == TrayEvent::ContextMenu && events.active.get() {
+                if !menu_open.replace(true) {
+                    let _open = MenuOpen(&menu_open);
+                    let menu = events.menu.borrow().clone();
+                    let selected = show_menu(hwnd, &menu).unwrap_or(0);
+                    let command = events.menu.borrow().selected_event(selected);
+                    events.enqueue(command);
+                }
+            } else {
+                events.enqueue(event);
             }
         }
         // SAFETY: preserves default processing for all messages not consumed here.
@@ -354,7 +570,7 @@ mod native {
     }
 
     struct TrayWindows {
-        message_only: WindowOwner,
+        _message_only: WindowOwner,
         _broadcast_receiver: WindowOwner,
         _class: WindowClass,
     }
@@ -426,11 +642,23 @@ mod native {
     pub struct WindowsTray {
         registration: TrayRegistration<WindowsTrayApi>,
         receiver: Receiver<TrayEvent>,
+        events: Rc<TrayEvents>,
         _windows: TrayWindows,
         _thread_bound: PhantomData<Rc<()>>,
     }
     impl WindowsTray {
         pub fn create(spec: TrayIconSpec, generation: u64) -> windows::core::Result<Self> {
+            Self::create_with_menu(spec, generation, TrayMenu::default(), Box::new(|| {}))
+        }
+
+        /// The waker runs on this owning thread and should schedule App event-loop draining.
+        /// Panics are contained; wakes caused during a wake are deferred until it returns.
+        pub fn create_with_menu(
+            spec: TrayIconSpec,
+            generation: u64,
+            menu: TrayMenu,
+            waker: Box<dyn Fn()>,
+        ) -> windows::core::Result<Self> {
             // SAFETY: RegisterWindowMessageW reads this static, NUL-terminated name synchronously.
             let taskbar_message = unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) };
             if taskbar_message == 0 {
@@ -440,35 +668,53 @@ mod native {
             let module = unsafe { GetModuleHandleW(PCWSTR::null())? };
             let instance = HINSTANCE(module.0);
             let class = WindowClass::register(instance)?;
-            let (sender, receiver) = sync_channel(CALLBACK_CAPACITY);
+            let (events, receiver) = TrayEvents::new(menu, waker);
+            let events = Rc::new(events);
+            let menu_open = Rc::new(Cell::new(false));
             let make_data = || {
                 Box::new(WindowData {
-                    sender: sender.clone(),
+                    events: events.clone(),
+                    menu_open: menu_open.clone(),
                     taskbar_message,
                 })
             };
             let message_only = WindowOwner::create(instance, Some(HWND_MESSAGE), make_data())?;
             let broadcast_receiver = WindowOwner::create(instance, None, make_data())?;
             let windows = TrayWindows {
-                message_only,
+                _message_only: message_only,
                 _broadcast_receiver: broadcast_receiver,
                 _class: class,
             };
             let api = WindowsTrayApi {
-                hwnd: windows.message_only.hwnd,
+                hwnd: windows._broadcast_receiver.hwnd,
                 taskbar_message,
             };
             let registration = TrayRegistration::create(api, spec, generation)?;
             Ok(Self {
                 registration,
                 receiver,
+                events,
                 _windows: windows,
                 _thread_bound: PhantomData,
             })
         }
 
         pub fn try_recv(&self) -> Option<TrayEvent> {
-            self.receiver.try_recv().ok()
+            if !self.events.active.get() {
+                return None;
+            }
+            while let Ok(event) = self.receiver.try_recv() {
+                if let TrayEvent::Command(id) = event
+                    && self.events.menu.borrow().selected_event(u32::from(id)) != event
+                {
+                    continue;
+                }
+                return Some(event);
+            }
+            None
+        }
+        pub fn set_menu(&mut self, menu: TrayMenu) {
+            *self.events.menu.borrow_mut() = menu;
         }
         pub fn state(&self) -> super::TrayState {
             self.registration.state()
@@ -481,6 +727,7 @@ mod native {
             self.registration.handle(generation, event)
         }
         pub fn shutdown(&mut self) -> windows::core::Result<()> {
+            self.events.active.set(false);
             self.registration.shutdown()
         }
         pub fn replace_generation(&mut self, generation: u64) -> bool {
@@ -488,6 +735,12 @@ mod native {
         }
         pub fn taskbar_message(&self) -> u32 {
             self.registration.taskbar_message()
+        }
+    }
+
+    impl Drop for WindowsTray {
+        fn drop(&mut self) {
+            self.events.active.set(false);
         }
     }
 }
@@ -533,6 +786,131 @@ mod tests {
         TrayIconSpec::new("Drape").unwrap()
     }
 
+    fn menu_item(raw_id: u16, enabled: bool) -> TrayMenuItem {
+        TrayMenuItem {
+            raw_id,
+            label: TrayLabel::new("Test action").unwrap(),
+            enabled,
+        }
+    }
+
+    #[test]
+    fn menu_rejects_duplicate_zero_and_oversized_items() {
+        assert_eq!(
+            TrayMenu::new(vec![menu_item(0, true)]),
+            Err(TrayMenuError::ZeroId)
+        );
+        assert_eq!(
+            TrayMenu::new(vec![menu_item(9, true), menu_item(9, false)]),
+            Err(TrayMenuError::DuplicateId)
+        );
+        assert_eq!(
+            TrayMenu::new((1..=MAX_MENU_ITEMS as u16 + 1).map(|id| menu_item(id, true))),
+            Err(TrayMenuError::TooManyItems)
+        );
+        assert_eq!(TrayLabel::new(""), Err(TrayLabelError::Empty));
+        assert_eq!(TrayLabel::new("a\0b"), Err(TrayLabelError::InteriorNul));
+        assert_eq!(TrayLabel::new("a".repeat(65)), Err(TrayLabelError::TooLong));
+        assert_eq!(
+            TrayLabel::new("\u{1f600}".repeat(33)),
+            Err(TrayLabelError::TooLong)
+        );
+        assert!(TrayLabel::new("\u{1f600}".repeat(32)).is_ok());
+        let menu = TrayMenu::new([menu_item(400, true), menu_item(7, true)]).unwrap();
+        assert_eq!(
+            menu.items()
+                .iter()
+                .map(|item| item.raw_id)
+                .collect::<Vec<_>>(),
+            [400, 7]
+        );
+    }
+
+    #[test]
+    fn selected_id_outside_current_menu_is_ignored() {
+        let (events, receiver) = TrayEvents::new(
+            TrayMenu::new([menu_item(400, true)]).unwrap(),
+            Box::new(|| {}),
+        );
+        for id in [0, 1, u16::MAX as u32 + 1, u32::MAX] {
+            assert_eq!(events.menu.borrow().selected_event(id), TrayEvent::Ignored);
+        }
+        assert!(!events.enqueue(TrayEvent::Command(1)));
+        assert_eq!(
+            TrayEvent::decode(COMMAND_MESSAGE, 400, 0, 0xc123),
+            TrayEvent::Command(400)
+        );
+        assert!(events.enqueue(TrayEvent::Command(400)));
+        assert_eq!(receiver.try_recv().unwrap(), TrayEvent::Command(400));
+        *events.menu.borrow_mut() = TrayMenu::default();
+        assert!(!events.enqueue(TrayEvent::Command(400)));
+        assert!(receiver.try_recv().is_err());
+    }
+
+    #[test]
+    fn disabled_items_do_not_produce_commands() {
+        let (events, receiver) = TrayEvents::new(
+            TrayMenu::new([menu_item(1, false), menu_item(4, true)]).unwrap(),
+            Box::new(|| {}),
+        );
+        assert_eq!(events.menu.borrow().selected_event(1), TrayEvent::Ignored);
+        assert!(!events.enqueue(TrayEvent::Command(1)));
+        assert!(events.enqueue(TrayEvent::Command(4)));
+        assert_eq!(receiver.try_recv().unwrap(), TrayEvent::Command(4));
+        assert!(receiver.try_recv().is_err());
+    }
+
+    #[test]
+    fn waker_runs_once_per_enqueued_event_and_not_reentrantly() {
+        use std::cell::Cell;
+        let link = Rc::new(RefCell::new(std::rc::Weak::<TrayEvents>::new()));
+        let calls = Rc::new(Cell::new(0));
+        let inside = Rc::new(Cell::new(false));
+        let (events, receiver) = TrayEvents::new(
+            TrayMenu::default(),
+            Box::new({
+                let link = link.clone();
+                let calls = calls.clone();
+                let inside = inside.clone();
+                move || {
+                    assert!(!inside.replace(true));
+                    calls.set(calls.get() + 1);
+                    if calls.get() == 1 {
+                        assert!(
+                            link.borrow()
+                                .upgrade()
+                                .unwrap()
+                                .enqueue(TrayEvent::Activate)
+                        );
+                    }
+                    inside.set(false);
+                    if calls.get() == 2 {
+                        panic!("synthetic waker panic");
+                    }
+                }
+            }),
+        );
+        let events = Rc::new(events);
+        *link.borrow_mut() = Rc::downgrade(&events);
+        assert!(events.enqueue(TrayEvent::Activate));
+        assert_eq!(calls.get(), 2);
+        assert!(events.enqueue(TrayEvent::Activate));
+        assert_eq!(calls.get(), 3);
+        for _ in 0..3 {
+            assert_eq!(receiver.try_recv().unwrap(), TrayEvent::Activate);
+        }
+        assert!(!events.enqueue(TrayEvent::Ignored));
+        for _ in 0..CALLBACK_CAPACITY {
+            assert!(events.enqueue(TrayEvent::Activate));
+        }
+        let before = calls.get();
+        assert!(!events.enqueue(TrayEvent::Activate));
+        assert_eq!(calls.get(), before);
+        events.active.set(false);
+        assert!(!events.enqueue(TrayEvent::Activate));
+        assert_eq!(calls.get(), before);
+    }
+
     #[test]
     fn tooltip_longer_than_shell_limit_is_rejected() {
         assert!(TrayIconSpec::new("a".repeat(127)).is_ok());
@@ -568,7 +946,7 @@ mod tests {
         for (m, w, l) in [
             (0, 0, 0),
             (0xc124, 0, 0),
-            (COMMAND_MESSAGE, 5, 0),
+            (COMMAND_MESSAGE, 0, 0),
             (COMMAND_MESSAGE, usize::MAX, 0),
             (COMMAND_MESSAGE, 0x10001, 0),
             (COMMAND_MESSAGE, 1, 1),

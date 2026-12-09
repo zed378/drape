@@ -4,17 +4,27 @@ export component BaselineWindow inherits Window {
     title: "Drape — Rust foundation";
     preferred-width: 460px;
     preferred-height: 420px;
+    background: transparent;
+    in property <color> panel-background;
+    in property <color> panel-foreground;
+    in property <color> panel-border;
     in-out property <bool> show-about: false;
-    VerticalBox {
-        padding: 24px;
-        spacing: 16px;
-        Text { text: "Drape"; font-size: 28px; }
-        Text {
-            text: "Rust + Slint foundation. Desktop integration is not available yet.";
-            wrap: word-wrap;
+    Rectangle {
+        background: root.panel-background;
+        border-color: root.panel-border;
+        border-width: 1px;
+        VerticalBox {
+            padding: 24px;
+            spacing: 16px;
+            Text { text: "Drape"; font-size: 28px; color: root.panel-foreground; }
+            Text {
+                text: "Rust + Slint foundation. Desktop integration is not available yet.";
+                wrap: word-wrap;
+                color: root.panel-foreground;
+            }
+            if root.show-about: AboutSlint { }
+            Button { text: "About Slint"; clicked => { root.show-about = !root.show-about; } }
         }
-        if root.show-about: AboutSlint { }
-        Button { text: "About Slint"; clicked => { root.show-about = !root.show-about; } }
     }
 
 }

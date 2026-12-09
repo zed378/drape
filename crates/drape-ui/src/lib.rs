@@ -10,4 +10,4 @@ mod generated {
 pub mod drape_chooser;
 pub mod item_grid;
 mod presentation;
-pub use presentation::run;
+pub use presentation::{RunOptions, run, run_with};
