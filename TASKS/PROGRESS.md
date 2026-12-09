@@ -38,6 +38,12 @@ Current continuation: R0-06 adds a bounded STA icon worker that intentionally re
 
 ## Next work
 
+Codex round e70 (2026-12-10): two scopes. Guard gained a `--serve` mode that
+accepts one validated owner over the pipe; the App still never launches it.
+The read-only config load workstream was rejected (did not compile, no real
+store) and stays open for R1-05. 516 workspace tests pass. See the
+[e70 record](../MEMORY/records/2026-12-10-e70-codex-round8.md).
+
 Codex round e60 (2026-12-10): six scopes under the standing owner instruction.
 App now starts the tray (menu with Re-enable icon hiding disabled), reads
 high-contrast preferences and writes the lifecycle log to the per-user log

@@ -8,6 +8,11 @@ Format loosely follows Keep a Changelog. Dates are absolute. There is no release
 
 ## Unreleased
 
+### 2026-12-10 - Guard serve mode ([record](./records/2026-12-10-e70-codex-round8.md))
+
+- **Added:** `drape-guard --serve --owner-pid --owner-created --session` with named pipe transport, validated owner identity and same-user check, restore mapped to Pending while recovery is unavailable. The App does not launch Guard.
+- **Pending:** receive deadlines, per-launch generation/challenge, in-process pipe round-trip tests, config load at startup (R1-05).
+
 ### 2026-12-10 - Round 7 runtime wiring ([record](./records/2026-12-10-e60-codex-round7.md))
 
 - **Added:** runtime tray (Settings, Restore desktop icons, disabled Re-enable icon hiding, Quit) drained on the UI loop; high-contrast preference at startup; lifecycle log written to the per-user log folder on shutdown; `UiHandle` and `run_with_started`; process identity validation; Guard server driver; Slint item grid view; pure Drape application service.
