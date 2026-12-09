@@ -38,6 +38,14 @@ Current continuation: R0-06 adds a bounded STA icon worker that intentionally re
 
 ## Next work
 
+Codex round e80 (2026-12-10): Guard serve now has receive deadlines, a
+per-launch generation and challenge, and in-process pipe round-trip tests
+(27 Guard tests, 523 workspace tests). The pipe server no longer disconnects on
+drop, which had discarded the final DisarmAck. Read-only config load is blocked:
+`JsonConfigStore::load` can quarantine corrupt input and no Windows adapter
+implements Core `FileSystem`. Both need a design decision before startup load.
+See the [e80 record](../MEMORY/records/2026-12-10-e80-codex-round9.md).
+
 Codex round e70 (2026-12-10): two scopes. Guard gained a `--serve` mode that
 accepts one validated owner over the pipe; the App still never launches it.
 The read-only config load workstream was rejected (did not compile, no real

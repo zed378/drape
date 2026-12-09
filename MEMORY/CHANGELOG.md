@@ -8,6 +8,12 @@ Format loosely follows Keep a Changelog. Dates are absolute. There is no release
 
 ## Unreleased
 
+### 2026-12-10 - Guard serve hardening ([record](./records/2026-12-10-e80-codex-round9.md))
+
+- **Changed:** Guard `--serve` requires `--generation` and `--challenge`, receives with a deadline via a bounded reader thread, and treats a broken pipe as closed.
+- **Fixed:** the Guard pipe server disconnected on drop, discarding acknowledgements the client had not read yet.
+- **Pending:** config load at startup is blocked on a non-mutating load path and a Windows `FileSystem` adapter.
+
 ### 2026-12-10 - Guard serve mode ([record](./records/2026-12-10-e70-codex-round8.md))
 
 - **Added:** `drape-guard --serve --owner-pid --owner-created --session` with named pipe transport, validated owner identity and same-user check, restore mapped to Pending while recovery is unavailable. The App does not launch Guard.

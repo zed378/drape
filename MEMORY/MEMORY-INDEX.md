@@ -10,6 +10,9 @@ Current status is in [`../TASKS/PROGRESS.md`](../TASKS/PROGRESS.md), not here.
 
 | Date | Task | Record | Hook |
 |---|---|---|---|
+| 2026-12-10 | R0-05 / R1-05 | [Codex round 9](./records/2026-12-10-e80-codex-round9.md) | Guard hardening merged, pipe drop fix; config load blocked; 523 tests. |
+| 2026-12-10 | R0-05 | [Guard hardening](./records/2026-12-10-R0-05-guard-hardening.md) | Round 9 slice; native tests passed outside the agent sandbox. |
+| 2026-12-10 | R1-05 | [Config store blocker](./records/2026-12-10-R1-05-config-store.md) | Load can quarantine; no Windows FileSystem adapter. |
 | 2026-12-10 | R0-05 / R1-05 | [Codex round 8](./records/2026-12-10-e70-codex-round8.md) | Guard `--serve` merged; config load rejected; 516 tests. |
 | 2026-12-10 | R0-05 | [Guard serve mode](./records/2026-12-10-R0-05-guard-serve.md) | Round 8 slice; CLI tests only, no pipe round trip test. |
 | 2026-12-10 | R0-05 / R0-09 / R1-04 / R1-05 | [Codex round 7](./records/2026-12-10-e60-codex-round7.md) | 6 agents; tray, preferences and log sink run at runtime; 514 tests; Guard still not launched. |
