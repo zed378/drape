@@ -84,11 +84,11 @@ Acceptance: Known Folder Desktop + Public Desktop; 500 mixed items enumerated wi
 
 | Field | Value |
 |---|---|
-| Status | TODO |
+| Status | WIP (partial) — ui-engineer / shell-engineer-windows (Codex e30), 2026-12-09; pure drop validation, window-generation guard, Drape chooser model, high-contrast reader and OLE registration RAII with fakes ([record](../MEMORY/records/2026-12-09-e30-codex-round4.md)); interactive renderer/UIA/OLE/blur matrix not run |
 | Priority / role | P0 / ui-engineer, handoff to shell-engineer-windows for native adapters |
 | Depends on | R0-02, R0-04 |
 | Spec refs | ARCHITECTURE/01,03; PLATFORM/00 sections 6,9; UI-UX/00; TESTING/00 |
-| Spec required | Yes — [draft spec](../MEMORY/specs/R0-07-renderer-accessibility-drop.md), pending architect/QA review |
+| Spec required | Yes — [spec](../MEMORY/specs/R0-07-renderer-accessibility-drop.md), owner-accepted 2026-12-09 |
 
 Acceptance: compare eligible native renderers with 1/5/20 windows; record CPU/GPU/working set/private bytes and distribution size; prove transparency with selected host; assess blur without deciding Q-19; high contrast, keyboard focus and Windows UIA/Narrator; inbound/outbound native OLE drops without changing Slint's borrowed HWND ownership. Record unsupported public APIs and explicit adapters instead of inventing equivalents to Avalonia APIs.
 
@@ -110,11 +110,11 @@ Acceptance: dedicated message loop, preallocated bounded non-blocking event queu
 
 | Field | Value |
 |---|---|
-| Status | TODO |
+| Status | WIP (partial) — ui-engineer / shell-engineer-windows (Codex e30), 2026-12-09; pure lifecycle coordinator, tray command router, redacted logging/retention and single-instance mutex owner ([record](../MEMORY/records/2026-12-09-e30-codex-round4.md)); not wired into main; tray API, Guard and resource measurements not run |
 | Priority / role | P1 / ui-engineer (app), shell handoff for native lifecycle |
 | Depends on | R0-02, R0-05, R0-07 |
 | Spec refs | ARCHITECTURE/00,01,03; DEVOPS/00; TESTING/00 |
-| Spec required | Yes — [draft spec](../MEMORY/specs/R0-09-lifecycle-tray-resources.md), pending architect/QA review |
+| Spec required | Yes — [spec](../MEMORY/specs/R0-09-lifecycle-tray-resources.md), owner-accepted 2026-12-09 |
 
 Acceptance: explicit Rust composition, single-instance signalling, tray/event-loop integration, redacted rolling logs, independent restore mode that bypasses renderer startup, Guard lifecycle and panic/abort recovery distinction; idle no-redraw evidence; App + Guard memory, cold/warm startup and installed/download sizes measured. Propose Q-20 budgets from results, not from Gemini claims.
 

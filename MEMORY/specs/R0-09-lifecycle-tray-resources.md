@@ -3,7 +3,7 @@
 **Written:** 2026-12-09 — **before** implementation  
 **Task:** R0-09  
 **Author:** architect  
-**Status:** Draft, pending architect/QA review  
+**Status:** Accepted by the owner on 2026-12-09 ("Mulai saja, saya percaya spec nya") without separate architect/QA review; implementation started in round e30  
 **Spec refs:** [task card](../../TASKS/RUST-MIGRATION.md), [system architecture](../../docs/ARCHITECTURE/00-SYSTEM-ARCHITECTURE.md), [tech stack](../../docs/ARCHITECTURE/01-TECH-STACK.md), [Rust migration](../../docs/ARCHITECTURE/03-RUST-MIGRATION.md), [build and release](../../docs/DEVOPS/00-BUILD-AND-RELEASE.md), [testing strategy](../../docs/TESTING/00-TESTING-STRATEGY.md), [security and privacy](../../docs/SECURITY/00-SECURITY-AND-PRIVACY.md), [R0-05 recovery coordination](./R0-05-native-icon-recovery.md), [ADR-025 onward](../DECISIONS.md), [backlog](../../TASKS/BACKLOG.md).
 
 ## Problem

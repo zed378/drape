@@ -3,7 +3,7 @@
 **Written:** 2026-12-09 — before implementation  
 **Task:** R0-07  
 **Author:** architect  
-**Status:** Draft, pending architect/QA review  
+**Status:** Accepted by the owner on 2026-12-09 ("Mulai saja, saya percaya spec nya") without separate architect/QA review; implementation started in round e30  
 **Spec refs:** [R0-07 task card](../../TASKS/RUST-MIGRATION.md), [system architecture](../../docs/ARCHITECTURE/00-SYSTEM-ARCHITECTURE.md), [tech stack](../../docs/ARCHITECTURE/01-TECH-STACK.md), [Rust migration](../../docs/ARCHITECTURE/03-RUST-MIGRATION.md), [Windows integration §§6, 9](../../docs/PLATFORM/00-WINDOWS-INTEGRATION.md), [UI/UX](../../docs/UI-UX/00-UI-UX-SPEC.md), [testing strategy](../../docs/TESTING/00-TESTING-STRATEGY.md), [R0-04 borrowed-handle spec](./R0-04-slint-desktop-host.md), [decisions](../DECISIONS.md), [backlog](../../TASKS/BACKLOG.md).
 
 ## Problem
@@ -117,4 +117,4 @@ This draft does not establish which renderer/backend or native-handle, UIA, OLE 
 | Q-21 — backend/renderer/native integration | Capability/API inventory and actual host/transparency/UIA/OLE/DPI results, limitations and unsupported public APIs across the required matrix. Architect/R0-10 records the selection. | Minimal eligible native deployment; keep icons visible if safe hosting cannot be established; [Q-21](../../TASKS/BACKLOG.md) |
 | Q-22 — Rust packaging/updater | R0-07 may attach raw executable/artifact sizes, but it does not test installer, update, rollback, uninstall or choose a package. P5-03 and release engineering own that evaluation. | Existing channels retained pending Rust validation; [Q-22](../../TASKS/BACKLOG.md) |
 
-No other unresolved product decision is silently resolved here. A mismatch or undocumented requirement discovered during the spike goes to [TASKS/BACKLOG.md](../../TASKS/BACKLOG.md); architecture changes require the deviation/ADR process. Implementation remains unstarted pending architect/QA review of this draft.
+No other unresolved product decision is silently resolved here. A mismatch or undocumented requirement discovered during the spike goes to [TASKS/BACKLOG.md](../../TASKS/BACKLOG.md); architecture changes require the deviation/ADR process. Implementation started 2026-12-09 after owner acceptance; see the e30 round record.

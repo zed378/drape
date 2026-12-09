@@ -38,6 +38,15 @@ Current continuation: R0-06 adds a bounded STA icon worker that intentionally re
 
 ## Next work
 
+Codex round e30 (2026-12-09): the owner accepted the R0-07 and R0-09 draft
+specs ("Mulai saja, saya percaya spec nya") and asked to start native work;
+the 10-agent instruction again overrides the WIP limit for this round. Nine
+disjoint scopes ran: R0-07 drop validation, OLE registration RAII, high-contrast
+reader, window-generation guard and Drape chooser; R0-09 lifecycle
+coordinator, tray command router, redacted logging/retention and single-instance
+mutex. 57 new tests; nothing wired into `main` yet. See the
+[e30 record](../MEMORY/records/2026-12-09-e30-codex-round4.md).
+
 Codex round e20 (2026-12-09): owner instruction "lanjutkan implementasi dengan
 10 agen codex" overrides the WIP limit of 3 for this round only, and the owner
 asked for direct merges to main without PRs. Nine independent file scopes were

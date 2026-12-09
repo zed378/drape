@@ -10,6 +10,16 @@ Current status is in [`../TASKS/PROGRESS.md`](../TASKS/PROGRESS.md), not here.
 
 | Date | Task | Record | Hook |
 |---|---|---|---|
+| 2026-12-09 | R0-07 / R0-09 | [Codex round 4](./records/2026-12-09-e30-codex-round4.md) | Owner-accepted specs; 9 agents, 57 tests, Win32_Security feature fix; 379 workspace tests pass. |
+| 2026-12-09 | R0-07 | [Drop payload validation](./records/2026-12-09-R0-07-drop-payload.md) | Round 4 slice; fakes only, native behaviour untested. |
+| 2026-12-09 | R0-07 | [OLE registration RAII](./records/2026-12-09-R0-07-ole-registration.md) | Round 4 slice; fakes only, native behaviour untested. |
+| 2026-12-09 | R0-07 | [High-contrast reader](./records/2026-12-09-R0-07-accessibility-settings.md) | Round 4 slice; fakes only, native behaviour untested. |
+| 2026-12-09 | R0-07 | [Window generation guard](./records/2026-12-09-R0-07-window-generation.md) | Round 4 slice; fakes only, native behaviour untested. |
+| 2026-12-09 | R0-07 | [Drape chooser model](./records/2026-12-09-R0-07-drape-chooser.md) | Round 4 slice; fakes only, native behaviour untested. |
+| 2026-12-09 | R0-09 | [Lifecycle coordinator](./records/2026-12-09-R0-09-lifecycle.md) | Round 4 slice; fakes only, native behaviour untested. |
+| 2026-12-09 | R0-09 | [Tray command router](./records/2026-12-09-R0-09-tray-commands.md) | Round 4 slice; fakes only, native behaviour untested. |
+| 2026-12-09 | R0-09 | [Redacted logging](./records/2026-12-09-R0-09-logging.md) | Round 4 slice; fakes only, native behaviour untested. |
+| 2026-12-09 | R0-09 | [Single-instance mutex](./records/2026-12-09-R0-09-single-instance.md) | Round 4 slice; fakes only, native behaviour untested. |
 | 2026-12-09 | R0-05..R1-03 | [Codex round 3](./records/2026-12-09-e20-codex-round3.md) | Owner-requested 10-agent round run with 9 agents; 7 regressions, 2 draft specs; merged directly to main. |
 | 2026-12-09 | R0-05 | [Simultaneous restore/startup](./records/2026-12-09-R0-05-recovery-r3.md) | Restore and startup coordination regression; coverage only. |
 | 2026-12-09 | R0-06 | [Oversized cache entry](./records/2026-12-09-R0-06-cache-r3.md) | Over-budget icon entries refused without evicting others; coverage only. |

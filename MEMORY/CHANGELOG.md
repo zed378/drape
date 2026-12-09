@@ -8,6 +8,13 @@ Format loosely follows Keep a Changelog. Dates are absolute. There is no release
 
 ## Unreleased
 
+### 2026-12-09 - R0-07 and R0-09 first implementation slices ([record](./records/2026-12-09-e30-codex-round4.md))
+
+- **Added:** R0-09 lifecycle coordinator (restore before config/log flush), typed tray command router, redacted log events with 14-day retention planner and bounded queue, session-scoped single-instance mutex owner.
+- **Added:** R0-07 reference-only drop payload validation, RAII OLE drop-target registration over borrowed windows, read-only high-contrast reader, stale-completion window generation guard, keyboard Drape chooser model.
+- **Changed:** windows crate features add Ole, RemoteDesktop, Security, Threading, UI_Accessibility and UI_WindowsAndMessaging; Cargo.lock unchanged.
+- **Pending:** wiring into `main`, tray API choice (Q-21), Guard protocol, interactive Windows evidence.
+
 ### 2026-12-09 - Round 3 coverage and R0-07/R0-09 draft specs ([record](./records/2026-12-09-e20-codex-round3.md))
 
 - **Added:** draft specs for R0-07 (renderer, transparency, accessibility, drops) and R0-09 (lifecycle, tray, resources), pending review; Q-19..Q-22 stay open.
