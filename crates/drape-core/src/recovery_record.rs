@@ -168,7 +168,7 @@ mod tests {
             classify(RecordCandidate::Versioned {
                 schema_version: 2,
                 protocol_version: 1,
-                fields: Some(invalid)
+                fields: Some(Box::new(invalid))
             }),
             Classification::Invalid(_)
         ));
@@ -176,7 +176,7 @@ mod tests {
             classify(RecordCandidate::Versioned {
                 schema_version: 2,
                 protocol_version: 1,
-                fields: Some(fixture(Phase::Active))
+                fields: Some(Box::new(fixture(Phase::Active)))
             }),
             Classification::Invalid(InvalidReason::Malformed)
         );
@@ -193,7 +193,7 @@ mod tests {
                 classify(RecordCandidate::Versioned {
                     schema_version: 1,
                     protocol_version: 1,
-                    fields: Some(fixture(phase))
+                    fields: Some(Box::new(fixture(phase)))
                 }),
                 Classification::Supported(phase)
             );
@@ -679,7 +679,7 @@ pub enum RecordCandidate {
     Versioned {
         schema_version: u64,
         protocol_version: u64,
-        fields: Option<RecoveryRecordV1>,
+        fields: Option<Box<RecoveryRecordV1>>,
     },
 }
 
