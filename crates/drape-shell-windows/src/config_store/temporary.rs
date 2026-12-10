@@ -173,7 +173,7 @@ pub(crate) fn cleanup(
 
 fn delete_owned(file: &File) -> Result<(), FileSystemError> {
     let disposition = FILE_DISPOSITION_INFO {
-        DeleteFile: true.into(),
+        DeleteFile: true,
     };
     // SAFETY: File owns this live exclusive DELETE-capable handle on the calling
     // worker. The initialized structure lives through the synchronous call;
