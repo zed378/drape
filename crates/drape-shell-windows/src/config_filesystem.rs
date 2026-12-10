@@ -28,17 +28,17 @@ const SHARE_READ: u32 = 1;
 const UNSUPPORTED_ATTRIBUTES: u32 = 0x400 | 0x1000 | 0x40000 | 0x400000;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct FileStamp {
-    volume: u32,
-    identity: u64,
-    size: u64,
-    created: u64,
-    written: u64,
-    attributes: u32,
-    links: u32,
+pub(crate) struct FileStamp {
+    pub(crate) volume: u32,
+    pub(crate) identity: u64,
+    pub(crate) size: u64,
+    pub(crate) created: u64,
+    pub(crate) written: u64,
+    pub(crate) attributes: u32,
+    pub(crate) links: u32,
 }
 
-fn map_io(error: io::Error) -> FileSystemError {
+pub(crate) fn map_io(error: io::Error) -> FileSystemError {
     match error.raw_os_error() {
         Some(2 | 3) => FileSystemError::NotFound,
         Some(5) => FileSystemError::AccessDenied,
@@ -47,13 +47,13 @@ fn map_io(error: io::Error) -> FileSystemError {
     }
 }
 
-fn map_native(error: windows::core::Error) -> FileSystemError {
+pub(crate) fn map_native(error: windows::core::Error) -> FileSystemError {
     map_io(io::Error::from_raw_os_error(
         (error.code().0 as u32 & 0xffff) as i32,
     ))
 }
 
-fn stamp(file: &File) -> Result<FileStamp, FileSystemError> {
+pub(crate) fn stamp(file: &File) -> Result<FileStamp, FileSystemError> {
     let mut info = BY_HANDLE_FILE_INFORMATION::default();
     let handle = HANDLE(file.as_raw_handle());
     // SAFETY: file owns a live handle for both calls; info is writable and lives
@@ -125,7 +125,7 @@ fn root_chain(root: &Path) -> Result<Vec<PathBuf>, FileSystemError> {
     Ok(result)
 }
 
-fn open_read(path: &Path) -> Result<File, FileSystemError> {
+pub(crate) fn open_read(path: &Path) -> Result<File, FileSystemError> {
     OpenOptions::new()
         .read(true)
         .share_mode(SHARE_READ)
@@ -200,6 +200,18 @@ impl WindowsConfigReader {
         })
     }
 
+    /// The validated root directory; managed names are immediate children.
+    #[allow(dead_code)] // used by config_store workstreams (round 10)
+    pub(crate) fn root(&self) -> &Path {
+        &self.root
+    }
+
+    /// Volume serial number shared by the root and every managed object.
+    #[allow(dead_code)] // used by config_store workstreams (round 10)
+    pub(crate) fn volume(&self) -> u32 {
+        self.volume
+    }
+
     /// Read config.json only, preserving bounded/cancelled/error distinctions.
     pub fn read_current(
         &self,
@@ -261,7 +273,10 @@ impl WindowsConfigReader {
     }
 }
 
-fn reserve_read_bytes(bytes: &mut Vec<u8>, additional: usize) -> Result<(), FileSystemError> {
+pub(crate) fn reserve_read_bytes(
+    bytes: &mut Vec<u8>,
+    additional: usize,
+) -> Result<(), FileSystemError> {
     let required = bytes
         .len()
         .checked_add(additional)

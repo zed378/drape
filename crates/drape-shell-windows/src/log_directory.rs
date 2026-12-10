@@ -170,6 +170,24 @@ fn open_append(path: &Path) -> io::Result<File> {
     OpenOptions::new().append(true).create(true).open(path)
 }
 
+/// `%LOCALAPPDATA%` through the Known Folder API (never environment guesses).
+///
+/// # Errors
+/// Returns the native lookup failure.
+#[cfg(windows)]
+pub fn local_app_data() -> io::Result<PathBuf> {
+    native::local_app_data()
+}
+
+/// The Drape config root `%LOCALAPPDATA%\Drape`, without creating it.
+///
+/// # Errors
+/// Returns the native lookup failure.
+#[cfg(windows)]
+pub fn config_root() -> io::Result<PathBuf> {
+    Ok(native::local_app_data()?.join("Drape"))
+}
+
 #[cfg(windows)]
 #[allow(unsafe_code)]
 mod native {

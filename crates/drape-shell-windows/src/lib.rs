@@ -25,6 +25,12 @@ pub mod config_publication;
 #[cfg(windows)]
 pub mod config_filesystem;
 
+#[cfg(windows)]
+pub mod config_store;
+
+#[cfg(windows)]
+pub mod guid;
+
 pub mod hook_state;
 
 pub mod hook_callback;
