@@ -1,5 +1,6 @@
 //! R0-09 typed lifecycle composition; logging stays queued until R1-05 adds its sink.
 use crate::Command;
+use crate::config_runtime::LoadOutcome;
 use crate::lifecycle::{Effect, Event, FlushFailure, Lifecycle, RestoreOutcome};
 use drape_infrastructure::logging::{EventCode, LogOutcome, LogQueue, RedactedLogEvent};
 
@@ -7,6 +8,7 @@ const GENERATION: u64 = 1;
 
 pub(crate) trait Effects {
     fn acquire_owner(&mut self) -> Result<bool, ()>;
+    fn load_config(&mut self) -> LoadOutcome;
     fn duplicate_notice(&mut self);
     fn run_ui(&mut self) -> Result<(), ()>;
     fn suspend_rehide(&mut self);
@@ -45,8 +47,16 @@ pub(crate) fn run<E: Effects, const N: usize>(
     if state.exit.is_some() {
         return state.exit.unwrap_or(2);
     }
-    if command == Command::Run && effects.run_ui().is_err() {
-        state.startup_failed = true;
+    if command == Command::Run {
+        let outcome = match effects.load_config() {
+            LoadOutcome::SafeDefault | LoadOutcome::Loaded => LogOutcome::Succeeded,
+            LoadOutcome::ReadOnly => LogOutcome::Pending,
+            LoadOutcome::Degraded => LogOutcome::Failed,
+        };
+        let _ = queue_log(EventCode::Logging, outcome, logs, effects);
+        if effects.run_ui().is_err() {
+            state.startup_failed = true;
+        }
     }
     dispatch(&mut lifecycle, Event::Shutdown, effects, logs, &mut state);
     if state.duplicate {
@@ -160,6 +170,15 @@ fn log_event<E: Effects, const N: usize>(
             (EventCode::Logging, LogOutcome::Failed)
         }
     };
+    queue_log(code, outcome, logs, effects)
+}
+
+fn queue_log<E: Effects, const N: usize>(
+    code: EventCode,
+    outcome: LogOutcome,
+    logs: &mut LogQueue<N>,
+    effects: &mut E,
+) -> Result<(), ()> {
     match RedactedLogEvent::new(code, outcome, &[]) {
         Ok(entry) => match logs.push(entry) {
             Ok(()) => Ok(()),
@@ -180,6 +199,7 @@ mod tests {
     #[derive(Debug, PartialEq, Eq)]
     enum Call {
         Acquire,
+        Load,
         Duplicate,
         Ui,
         Suspend,
@@ -200,6 +220,11 @@ mod tests {
     }
 
     impl Effects for FakeEffects {
+        fn load_config(&mut self) -> LoadOutcome {
+            self.calls.push(Call::Load);
+            LoadOutcome::SafeDefault
+        }
+
         fn acquire_owner(&mut self) -> Result<bool, ()> {
             self.calls.push(Call::Acquire);
             if self.owner_failed {
@@ -258,6 +283,32 @@ mod tests {
     }
 
     #[test]
+    fn restore_cli_never_loads_config() {
+        let mut fake = FakeEffects::default();
+        run(Command::Restore, &mut fake, &mut LogQueue::<32>::new());
+        assert!(!fake.calls.contains(&Call::Load));
+    }
+
+    #[test]
+    fn duplicate_instance_never_loads_config() {
+        for command in [Command::Run, Command::Restore] {
+            let mut fake = FakeEffects {
+                duplicate: true,
+                ..Default::default()
+            };
+            run(command, &mut fake, &mut LogQueue::<32>::new());
+            assert_eq!(fake.calls, [Call::Acquire, Call::Duplicate]);
+        }
+    }
+
+    #[test]
+    fn config_load_happens_after_owner_acquired_and_before_ui() {
+        let mut fake = FakeEffects::default();
+        assert_eq!(run(Command::Run, &mut fake, &mut LogQueue::<32>::new()), 0);
+        assert_eq!(&fake.calls[..3], [Call::Acquire, Call::Load, Call::Ui]);
+    }
+
+    #[test]
     fn restore_cli_routes_before_renderer_initialization() {
         let command = crate::parse_command(&["--restore-desktop".into()]).unwrap();
         let mut fake = FakeEffects::default();
@@ -304,6 +355,7 @@ mod tests {
                 fake.calls,
                 [
                     Call::Acquire,
+                    Call::Load,
                     Call::Ui,
                     Call::Suspend,
                     Call::Config,
@@ -337,6 +389,7 @@ mod tests {
             fake.calls,
             [
                 Call::Acquire,
+                Call::Load,
                 Call::Ui,
                 Call::Suspend,
                 Call::Restore,

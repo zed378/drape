@@ -50,11 +50,27 @@ fn main() -> ExitCode {
 
 #[derive(Default)]
 struct AppEffects {
+    service: Option<drape_core::app_service::DrapeService>,
     #[cfg(windows)]
     instance: Option<drape_shell_windows::single_instance::InstanceMutex>,
 }
 
 impl composition::Effects for AppEffects {
+    fn load_config(&mut self) -> config_runtime::LoadOutcome {
+        #[cfg(windows)]
+        let loaded = config_runtime::open_store()
+            .map(|store| config_runtime::load_service(store, drape_core::ports::OperationId(1)));
+        #[cfg(not(windows))]
+        let loaded: Result<_, config_runtime::LoadOutcome> =
+            Err(config_runtime::LoadOutcome::Degraded);
+
+        let (service, outcome) =
+            loaded.unwrap_or_else(|outcome| (config_runtime::degraded_service(), outcome));
+        // TODO R1-05: connect commands and save/flush to the retained service and store.
+        self.service = Some(service);
+        outcome
+    }
+
     fn acquire_owner(&mut self) -> Result<bool, ()> {
         #[cfg(windows)]
         {
