@@ -10,6 +10,13 @@ Current status is in [`../TASKS/PROGRESS.md`](../TASKS/PROGRESS.md), not here.
 
 | Date | Task | Record | Hook |
 |---|---|---|---|
+| 2026-12-10 | R1-02 / R1-05 | [Codex round 10](./records/2026-12-10-e90-codex-round10.md) | Windows config FileSystem adapter, startup load, owner option A; 564 tests. |
+| 2026-12-10 | R1-02 | [FS writer](./records/2026-12-10-R1-02-fs-writer.md) | Round 10 slice. |
+| 2026-12-10 | R1-02 | [FS observe](./records/2026-12-10-R1-02-fs-observe.md) | Round 10 slice. |
+| 2026-12-10 | R1-02 | [FS temporary](./records/2026-12-10-R1-02-fs-temporary.md) | Round 10 slice. |
+| 2026-12-10 | R1-02 | [FS publish](./records/2026-12-10-R1-02-fs-publish.md) | Round 10 slice; failing tests fixed by orchestrator. |
+| 2026-12-10 | R1-02 | [FS quarantine](./records/2026-12-10-R1-02-fs-quarantine.md) | Round 10 slice; failing tests fixed by orchestrator. |
+| 2026-12-10 | R1-05 | [Config wiring](./records/2026-12-10-R1-05-config-wiring.md) | Round 10 slice; startup load only. |
 | 2026-12-10 | R0-05 / R1-05 | [Codex round 9](./records/2026-12-10-e80-codex-round9.md) | Guard hardening merged, pipe drop fix; config load blocked; 523 tests. |
 | 2026-12-10 | R0-05 | [Guard hardening](./records/2026-12-10-R0-05-guard-hardening.md) | Round 9 slice; native tests passed outside the agent sandbox. |
 | 2026-12-10 | R1-05 | [Config store blocker](./records/2026-12-10-R1-05-config-store.md) | Load can quarantine; no Windows FileSystem adapter. |

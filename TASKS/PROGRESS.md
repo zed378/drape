@@ -38,6 +38,15 @@ Current continuation: R0-06 adds a bounded STA icon worker that intentionally re
 
 ## Next work
 
+Codex round e90 (2026-12-10): six scopes. Owner decision (option A): startup
+load follows the data-model spec and may quarantine a corrupt config by rename.
+Added the Windows `FileSystem` adapter for the Core config port and wired a
+startup load of `%LOCALAPPDATA%\Drape\config.json` into `DrapeService` after
+owner acquisition. The root directory handles now share write access so
+renames inside the root succeed. 564 workspace tests pass. Save/flush wiring
+and native acceptance on named Windows builds remain open. See the
+[e90 record](../MEMORY/records/2026-12-10-e90-codex-round10.md).
+
 Codex round e80 (2026-12-10): Guard serve now has receive deadlines, a
 per-launch generation and challenge, and in-process pipe round-trip tests
 (27 Guard tests, 523 workspace tests). The pipe server no longer disconnects on

@@ -8,6 +8,13 @@ Format loosely follows Keep a Changelog. Dates are absolute. There is no release
 
 ## Unreleased
 
+### 2026-12-10 - Windows config adapter and startup load ([record](./records/2026-12-10-e90-codex-round10.md))
+
+- **Added:** `drape_shell_windows::config_store::WindowsFileSystem` implementing the Core `FileSystem` port; `guid::new_guid`; `log_directory::{local_app_data, config_root}`; App loads config at startup after single-instance ownership.
+- **Changed:** config root directory handles share write (never delete) access, so in-root renames work while the root stays protected.
+- **Decision:** owner option A (2026-12-10): startup load may quarantine a corrupt config by rename.
+- **Pending:** save/flush wiring, native acceptance evidence on named Windows 10/11 builds.
+
 ### 2026-12-10 - Guard serve hardening ([record](./records/2026-12-10-e80-codex-round9.md))
 
 - **Changed:** Guard `--serve` requires `--generation` and `--challenge`, receives with a deadline via a bounded reader thread, and treats a broken pipe as closed.
