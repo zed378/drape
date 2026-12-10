@@ -25,6 +25,7 @@ use windows::core::PCWSTR;
 
 const OPEN_NOFOLLOW_DIRECTORY: u32 = 0x0020_0000 | 0x0200_0000;
 const SHARE_READ: u32 = 1;
+const SHARE_WRITE: u32 = 2;
 const UNSUPPORTED_ATTRIBUTES: u32 = 0x400 | 0x1000 | 0x40000 | 0x400000;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -164,7 +165,15 @@ impl WindowsConfigReader {
         let mut ancestors = Vec::with_capacity(chain.len());
         let mut volume = None;
         for component in &chain {
-            let file = open_read(component)?;
+            // Directories share read+write but never delete: the root and its
+            // ancestors cannot be renamed or removed, while renames inside the
+            // root (which open the parent for write access) still succeed.
+            let file = OpenOptions::new()
+                .read(true)
+                .share_mode(SHARE_READ | SHARE_WRITE)
+                .custom_flags(OPEN_NOFOLLOW_DIRECTORY)
+                .open(component)
+                .map_err(map_io)?;
             let observed = stamp(&file)?;
             if observed.attributes & 0x10 == 0
                 || volume.is_some_and(|expected| expected != observed.volume)
