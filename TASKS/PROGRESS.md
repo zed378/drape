@@ -1,6 +1,6 @@
 # Progress
 
-Single status board. Updated 2026-11-30 for [ADR-025](../MEMORY/DECISIONS.md). Target: Rust + Slint. The owner authorised Rust implementation continuation on 2026-11-25. R0-02 establishes the workspace; legacy source/CI remain preserved.
+Single status board. Updated 2026-12-11 after Codex round e90 and owner answers in [ADR-034](../MEMORY/DECISIONS.md); architecture per [ADR-025](../MEMORY/DECISIONS.md). Target: Rust + Slint. The owner authorised Rust implementation continuation on 2026-11-25. R0-02 establishes the workspace; legacy source/CI remain preserved.
 
 ## Current state
 
@@ -10,19 +10,37 @@ Early C#/.NET/Avalonia code and spike harnesses remain. Previous board reported 
 
 Legacy P1-04 partial UI and P0-03–P0-07 VM-pending harnesses are superseded as active work by Rust replacement tasks. Their source, specs, runbooks and dated records are preserved. No legacy task ID is reused or relabelled as Rust DONE. Old VM ZIPs require .NET and cannot validate Slint.
 
-## In progress (WIP limit 3)
+## Status summary (2026-12-11)
+
+Latest integrated round: Codex e90 (round 10) on main at 78cb8ae. Format, warning-denied Clippy, 564 workspace tests and 8 boundary tests pass on a Windows 11 host ([e90 record](../MEMORY/records/2026-12-10-e90-codex-round10.md)). The App loads `%LOCALAPPDATA%\Drape\config.json` at startup after owner acquisition, may quarantine a corrupt config by rename (owner option A, 2026-12-10) and continues in degraded mode. Production icon hiding stays disabled (Q-25).
+
+Still pending:
+
+- Manual run of `cargo run -p drape-app` on a named Windows build; the App has not been run against a real config.
+- R0-04 full panel host and Windows matrix.
+- R0-05 / Q-25 VM spike in a checkpointed Windows 10/11 VM, run by the owner (never on the dev PC).
+- Optional save/flush wiring of `DrapeService` to the config store (R1-05).
+- Hosted Actions for R0-03 and independent reviews/merge acceptance for REVIEW rows.
+
+## In progress (WIP limit 3; owner override for parallel Codex rounds since 2026-12-09)
+
+The owner asked for up to 10 parallel Codex agents (max 20 actions each) on 2026-12-09, which overrides the three-task limit for those rounds. Detailed status per card is in [RUST-MIGRATION](./RUST-MIGRATION.md).
 
 | ID | Work | Owner | Started |
 |---|---|---|---|
-| R0-05 | Replay and host-loss suspension coverage added 2026-12-09; native recovery/integration pending | core-engineer (Codex e10) | 2026-11-30 |
-| R0-08 | Disabled callbacks no longer read deferred input (RED/GREEN); native WH_MOUSE_LL and VM matrix pending | hook-consumer (Codex e10) | 2026-12-09 |
-| R0-06 | Pure DIB normalization and owned IconBitmap conversion added 2026-12-09; native pixel semantics, provider/UI and VM matrix pending | shell-engineer-windows (Codex e10) | 2026-11-30 |
+| R0-05 | Recovery record v1, Guard IPC codec, pipe transport, `--serve` mode with deadlines and per-launch generation/challenge, process identity (e40–e80); App does not launch Guard yet; VM spike pending (Q-25) | core-engineer (Codex) | 2026-11-30 |
+| R0-06 | Pure DIB normalization and owned IconBitmap conversion (e10), cache/enumeration (e20); native pixel semantics, provider/UI and VM matrix pending | shell-engineer-windows (Codex) | 2026-11-30 |
+| R0-07 | Spec accepted 2026-12-09; drop validation, OLE RAII, high-contrast reader/capability, window-generation guard, Drape chooser, translucent/high-contrast themes (e30–e50); interactive renderer/UIA/OLE matrix not run | ui-engineer / shell-engineer-windows (Codex) | 2026-12-09 |
+| R0-08 | Disabled callbacks no longer read deferred input (e10), hook state (e20); native WH_MOUSE_LL and VM matrix pending | hook-consumer (Codex) | 2026-12-09 |
+| R0-09 | Spec accepted 2026-12-09; lifecycle, single instance, tray (own Shell_NotifyIconW, Re-enable hiding disabled), redacted log sink and per-user log folder run in App (e30–e60); resource measurements not run | ui-engineer / shell-engineer-windows (Codex) | 2026-12-09 |
+| R1-04 | Pure item grid model and Slint `ItemGridView` (e50/e60); panel host and native drops pending | ui-engineer (Codex) | 2026-12-09 |
+| R1-05 | Save debouncer, rolling log sink, pure `DrapeService` with degraded mode (e50/e60); startup config load with quarantine (e90); save/flush wiring pending | ui-engineer / core-engineer (Codex) | 2026-12-09 |
 
 ## Review
 
 | ID | Work | Owner | Status |
 |---|---|---|---|
-| R1-02 | Read-only native reader, fixture coverage and missingSince precision fix (partial) | shell-engineer-windows / core-engineer | [e00](../MEMORY/records/2026-12-09-e00-codex-parallel-continuation.md): format/Clippy, 310 workspace tests; drive-mapping confinement, publication and App wiring remain gated |
+| R1-02 | Windows `FileSystem` adapter for the config store (writer lock, bounded reads, temporaries, CreateNew/Replace publication, quarantine, backup removal; shared write on root handles) plus read-only reader and fixtures (partial) | shell-engineer-windows / core-engineer | [e90](../MEMORY/records/2026-12-10-e90-codex-round10.md): format/Clippy, 564 workspace tests; Windows 10 run, helper-process writer exclusion and legacy-file compatibility run pending |
 | R1-01 | Domain models, neutral ports, snapshot, filesystem fake, ConfigStore contract and fake (partial) | core-engineer | [ConfigStore record](../MEMORY/records/2026-11-26-R1-01-config-store-contract.md): architect review ACCEPT, 126 workspace tests, 7 boundary tests; native port contracts and R1-02 dependency decision pending |
 | R0-04 | Slint native-handle diagnostic (partial spike) | shell-engineer-windows | Isolated locked Release/format/Clippy and 2 CLI tests pass; architect/QA static review passed; full native hosting and Windows matrix pending |
 | R0-03 | Rust CI and quality gates | release-engineer | QA/static review and local gates passed; integrated on main; hosted Actions pending |
@@ -185,14 +203,14 @@ R0-02 remains REVIEW; see its [record](../MEMORY/records/2026-11-25-R0-02-rust-w
 | Work | Status |
 |---|---|
 | R0 documentation | REVIEW: R0-01 reviewed baseline, merge pending |
-| R0 Rust foundation/spikes | R0-02/R0-03 REVIEW; R0-04/R0-06/R0-08 partial REVIEW; R0-05 WIP; R0-07/R0-09 TODO; R0-10 BLOCKED |
-| R1 Rust core/UI/parity | R1-01 partial REVIEW; R1-02 WIP (service/provider/classifier subsets reviewed; native filesystem pending); R1-03 pure subset REVIEW; R1-04/R1-05 TODO; R1-06 BLOCKED |
+| R0 Rust foundation/spikes | R0-02/R0-03 REVIEW; R0-04 partial REVIEW; R0-05/R0-06/R0-07/R0-08/R0-09 WIP (partial); R0-10 BLOCKED |
+| R1 Rust core/UI/parity | R1-01 partial REVIEW; R1-02 partial REVIEW (Windows config-store adapter added e90); R1-03 pure subset REVIEW; R1-04/R1-05 WIP (partial); R1-06 BLOCKED |
 | P2–P5 Windows product phases | TODO, wait for Rust foundation/core |
 | P6 other platforms | Post-v1, unverified Rust/Slint support |
 
 ## Open decisions
 
-Q-24 to Q-26 recovery rearm, race acceptance and record compatibility; Q-19 blur MVP priority; Q-20 measured RAM/size budgets; Q-21 backend/renderer/native integration; Q-22 Rust packaging/updater compatibility. See [BACKLOG](./BACKLOG.md). Windows minimum, MIT/Drape name, no default network and opt-in updates remain unchanged.
+The owner answered Q-19 to Q-26 on 2026-12-09 ([ADR-034](../MEMORY/DECISIONS.md)): translucent colour for MVP with blur post-MVP (Q-19); App + Guard <100 MB until R0-09 measurements (Q-20); own Shell_NotifyIconW tray (Q-21, tray part only); Velopack preferred pending P5-03 (Q-22); tabs as pages and read-only folder portals (Q-23); rearm only by explicit command plus confirmation (Q-24); recovery record v1 with read-only legacy records (Q-26). Still open: Q-25 (awaits the owner's VM spike numbers) and the backend/renderer/UIA/drop part of Q-21. On 2026-12-10 the owner chose option A: startup config load may quarantine a corrupt config by rename. See [BACKLOG](./BACKLOG.md). Windows minimum, MIT/Drape name, no default network and opt-in updates remain unchanged.
 
 ## Historical completion ledger (C# / earlier documentation only)
 
